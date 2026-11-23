@@ -473,6 +473,8 @@ export function BmcWiseTankerListPage() {
   const PageTemplate = (props: { pageNum: number; totalPages: number }) => (
     <>
     <PdfPageHeader
+      titleSize={30}
+      subtitleSize={26}
       title="13. BMC-Tanker Register"
       subtitle={`TANKER ARRIVALS FROM BMC TO FBD(TIRUPUR) DAIRY  form  : ${formatPdfHeaderDate(selectedFromDate) || '-'}  --  ${formatPdfHeaderDate(selectedToDate) || '-'}`}
     />
@@ -677,13 +679,13 @@ export function BmcWiseTankerListPage() {
 
       {/* PDF export wrapper */}
       {isPdf && (
-        <div style={{ position: 'absolute', left: '-10000px', top: 0 }}>
+        <div style={{ position: 'absolute', left: '-10000px', top: 0, width: '2220px' }}>
       <PDFExport
         ref={pdfExportRef}
         paperSize="A3"
         landscape={false}
-        margin={PDF_HEADER_MARGIN}
-        scale={0.50}
+        margin={{ ...PDF_HEADER_MARGIN, top: '3.3cm' }}
+        scale={0.37}
         keepTogether=".pdf-keep-together"
         pageTemplate={PageTemplate}
         fileName={`BmcWiseTankerList_${committedFilters?.fromDate ?? ''}_${committedFilters?.toDate ?? ''}.pdf`}
@@ -694,27 +696,27 @@ export function BmcWiseTankerListPage() {
 
               return (
                 <div key={group.bmc} className="pdf-keep-together" style={{ marginBottom: '15px' }}>
-                  <div style={{ fontWeight: 'bold', marginBottom: '6px' }}>
+                  <div style={{ fontWeight: 'bold', fontSize: '22px', marginBottom: '6px' }}>
                     {`BmcName:  ${group.bmc}`}
                   </div>
 
                   {/* Group header band — one cell per group, widths match the grid columns below */}
-                  <div style={{ display: 'flex', width: '1720px', boxSizing: 'border-box', fontWeight: 'bold', textAlign: 'center', border: '1px solid #dee2e6', borderBottom: 'none', background: '#f8f9fa' }}>
-                    <div style={{ width: '520px', flexShrink: 0, padding: '6px 0' }}>&nbsp;</div>
+                  <div style={{ display: 'flex', width: '2220px', boxSizing: 'border-box', fontWeight: 'bold', fontSize: '22px', textAlign: 'center', border: '1px solid #dee2e6', borderBottom: 'none', background: '#f8f9fa' }}>
+                    <div style={{ width: '570px', flexShrink: 0, padding: '8px 0' }}>&nbsp;</div>
                     {pdfGroups.map((pdfGroup) => (
-                      <div key={pdfGroup.id} style={{ width: `${pdfGroup.columns.length * 80}px`, flexShrink: 0, padding: '6px 0', borderLeft: '1px solid #dee2e6' }}>
+                      <div key={pdfGroup.id} style={{ width: `${pdfGroup.columns.length * 110}px`, flexShrink: 0, padding: '8px 0', borderLeft: '1px solid #dee2e6' }}>
                         {pdfGroup.title}
                       </div>
                     ))}
                   </div>
-                  <Grid data={group.rows} groupable={false} sortable={false} scrollable="none" style={{ width: '1720px' }}>
-                    <GridColumn field="serialNo" title="S.No" width="50px" headerClassName="text-center fw-bold" />
-                    <GridColumn field="date" title="Date" width="120px" headerClassName="text-center fw-bold" />
-                    <GridColumn field="bmc" title="Bmc" width="250px" headerClassName="text-center fw-bold" />
+                  <Grid data={group.rows} groupable={false} sortable={false} scrollable="none" className="bmcWiseTankerGrid bmcWiseTankerPdfGrid" style={{ width: '2220px' }}>
+                    <GridColumn field="serialNo" title="S.No" width="70px" headerClassName="text-center fw-bold" />
+                    <GridColumn field="date" title="Date" width="140px" headerClassName="text-center fw-bold" />
+                    <GridColumn field="bmc" title="Bmc" width="240px" headerClassName="text-center fw-bold" />
                     <GridColumn
                       field="invNo"
                       title="Inv No"
-                      width="100px"
+                      width="120px"
                       headerClassName="text-center fw-bold"
                       cells={{
                         footerCell: () => <td style={{ fontWeight: 'bold' }}>Total</td>,
@@ -726,7 +728,7 @@ export function BmcWiseTankerListPage() {
                           key={col.key}
                           field={col.key}
                           title={col.title}
-                          width="80px"
+                          width="110px"
                           headerClassName="text-center fw-bold"
                           format={`{0:n${col.digits}}`}
                           cells={{

@@ -327,6 +327,8 @@ export function BmcWiseTankerarvalsListPage() {
   const PageTemplate = (props: { pageNum: number; totalPages: number }) => (
     <>
     <PdfPageHeader
+      titleSize={30}
+      subtitleSize={26}
       title="14. BMC-Tanker2 Register"
       subtitle={`TANKER ARRIVALS FROM BMC TO FBD(TIRUPUR) DAIRY  form  : ${formatPdfHeaderDate(selectedFromDate) || '-'}  --  ${formatPdfHeaderDate(selectedToDate) || '-'}`}
     />
@@ -809,13 +811,13 @@ headerClassName="text-center fw-bold"
 
       {/* Dedicated off-screen grid used only for PDF export: full, unpaginated data */}
       {exportData.length > 0 && (
-        <div style={{ position: 'absolute', left: '-10000px', top: 0 }}>
+        <div style={{ position: 'absolute', left: '-10000px', top: 0, width: '2200px' }}>
       <PDFExport
   ref={pdfExportRef}
   paperSize="A3"
   landscape={false}
-  margin={PDF_HEADER_MARGIN}
-  scale={0.47}
+  margin={{ ...PDF_HEADER_MARGIN, top: '3.3cm' }}
+  scale={0.37}
   keepTogether=".pdf-keep-together"
   pageTemplate={PageTemplate}
   fileName={`BmcWiseTankerarvalsList_${committedFilters?.fromDate ?? ''}_${committedFilters?.toDate ?? ''}.pdf`}
@@ -827,27 +829,27 @@ headerClassName="text-center fw-bold"
 
                   return (
                     <div key={group.bmc} className="pdf-keep-together" style={{ marginBottom: '15px' }}>
-                      <div style={{ fontWeight: 'bold', marginBottom: '6px' }}>
+                      <div style={{ fontWeight: 'bold', fontSize: '22px', marginBottom: '6px' }}>
                         {`BmcName:  ${group.bmc}`}
                       </div>
-                    <div style={{ width: '1720px' }}>
+                    <div style={{ width: '2200px' }}>
                       {/* Group header band — one cell per group, widths match the grid columns below */}
-                      <div style={{ display: 'flex', width: '1720px', boxSizing: 'border-box', fontWeight: 'bold', textAlign: 'center', border: '1px solid #dee2e6', borderBottom: 'none', background: '#f8f9fa' }}>
-                        <div style={{ width: '550px', flexShrink: 0, padding: '6px 0' }}>&nbsp;</div>
-                        <div style={{ width: '370px', flexShrink: 0, padding: '6px 0', borderLeft: '1px solid #dee2e6' }}>Invoiced</div>
-                        <div style={{ width: '400px', flexShrink: 0, padding: '6px 0', borderLeft: '1px solid #dee2e6' }}>Ack</div>
-                        <div style={{ width: '240px', flexShrink: 0, padding: '6px 0', borderLeft: '1px solid #dee2e6' }}>Difference</div>
-                        <div style={{ width: '160px', flexShrink: 0, padding: '6px 0', borderLeft: '1px solid #dee2e6' }}>Gain/Loss</div>
+                      <div style={{ display: 'flex', width: '2200px', boxSizing: 'border-box', fontWeight: 'bold', fontSize: '22px', textAlign: 'center', border: '1px solid #dee2e6', borderBottom: 'none', background: '#f8f9fa' }}>
+                        <div style={{ width: '760px', flexShrink: 0, padding: '8px 0' }}>&nbsp;</div>
+                        <div style={{ width: '480px', flexShrink: 0, padding: '8px 0', borderLeft: '1px solid #dee2e6' }}>Invoiced</div>
+                        <div style={{ width: '480px', flexShrink: 0, padding: '8px 0', borderLeft: '1px solid #dee2e6' }}>Ack</div>
+                        <div style={{ width: '300px', flexShrink: 0, padding: '8px 0', borderLeft: '1px solid #dee2e6' }}>Difference</div>
+                        <div style={{ width: '180px', flexShrink: 0, padding: '8px 0', borderLeft: '1px solid #dee2e6' }}>Gain/Loss</div>
                       </div>
-                    <Grid data={group.rows} groupable={false} sortable={false} scrollable="none" style={{ width: '1720px' }}>
-                      <GridColumn field="serialNo" title="S.No" width="60px" headerClassName="text-center fw-bold" />
-                      <GridColumn field="date" title="Date" width="110px" headerClassName="text-center fw-bold" />
-                      <GridColumn field="bmc" title="Bmc" width="200px" headerClassName="text-center fw-bold"/>
-                      <GridColumn field="tankerNo" title="TankerNo" width="100px" headerClassName="text-center fw-bold" />
+                    <Grid data={group.rows} groupable={false} sortable={false} scrollable="none" className="bmcWiseTankerarvalsGrid bmcWiseTankerarvalsPdfGrid" style={{ width: '2200px' }}>
+                      <GridColumn field="serialNo" title="S.No" width="70px" headerClassName="text-center fw-bold" />
+                      <GridColumn field="date" title="Date" width="140px" headerClassName="text-center fw-bold" />
+                      <GridColumn field="bmc" title="Bmc" width="260px" headerClassName="text-center fw-bold"/>
+                      <GridColumn field="tankerNo" title="TankerNo" width="170px" headerClassName="text-center fw-bold" />
                       <GridColumn
                         field="invNo"
                         title="Inv No"
-                        width="100px"
+                        width="120px"
                         headerClassName="text-center fw-bold"
                         cells={{
                           footerCell: () => <td style={{ fontWeight: 'bold' }}>Total</td>,
@@ -856,7 +858,7 @@ headerClassName="text-center fw-bold"
                         <GridColumn
                           field="invLitre"
                           title="Litre"
-                          width="70px"
+                          width="100px"
                           headerClassName="text-center fw-bold"
                           format="{0:n1}"
                           cells={{
@@ -870,7 +872,7 @@ headerClassName="text-center fw-bold"
                         <GridColumn
                           field="invFat"
                           title="Fat"
-                          width="70px"
+                          width="90px"
                           headerClassName="text-center fw-bold"
                           format="{0:n3}"
                           cells={{
@@ -884,7 +886,7 @@ headerClassName="text-center fw-bold"
                         <GridColumn
                           field="invSnf"
                           title="Snf"
-                          width="70px"
+                          width="90px"
                           headerClassName="text-center fw-bold"
                           format="{0:n3}"
                           cells={{
@@ -898,7 +900,7 @@ headerClassName="text-center fw-bold"
                         <GridColumn
                           field="invLitFat"
                           title="LitFat"
-                          width="80px"
+                          width="100px"
                           headerClassName="text-center fw-bold"
                           format="{0:n1}"
                           cells={{
@@ -912,7 +914,7 @@ headerClassName="text-center fw-bold"
                         <GridColumn
                           field="invLitSnf"
                           title="LitSnf"
-                          width="80px"
+                          width="100px"
                           headerClassName="text-center fw-bold"
                           format="{0:n1}"
                           cells={{
@@ -926,7 +928,7 @@ headerClassName="text-center fw-bold"
                         <GridColumn
                           field="ackLitre"
                           title="Litre"
-                          width="80px"
+                          width="100px"
                           headerClassName="text-center fw-bold"
                           format="{0:n1}"
                           cells={{
@@ -940,7 +942,7 @@ headerClassName="text-center fw-bold"
                         <GridColumn
                           field="ackFat"
                           title="Fat"
-                          width="80px"
+                          width="90px"
                           headerClassName="text-center fw-bold"
                           format="{0:n3}"
                           cells={{
@@ -954,7 +956,7 @@ headerClassName="text-center fw-bold"
                         <GridColumn
                           field="ackSnf"
                           title="Snf"
-                          width="80px"
+                          width="90px"
                           headerClassName="text-center fw-bold"
                           format="{0:n3}"
                           cells={{
@@ -968,7 +970,7 @@ headerClassName="text-center fw-bold"
                         <GridColumn
                           field="ackLitFat"
                           title="LitFat"
-                          width="80px"
+                          width="100px"
                           headerClassName="text-center fw-bold"
                           format="{0:n1}"
                           cells={{
@@ -982,7 +984,7 @@ headerClassName="text-center fw-bold"
                         <GridColumn
                           field="ackLitSnf"
                           title="LitSnf"
-                          width="80px"
+                          width="100px"
                           headerClassName="text-center fw-bold"
                           format="{0:n1}"
                           cells={{
@@ -996,7 +998,7 @@ headerClassName="text-center fw-bold"
                         <GridColumn
                           field="diffLitre"
                           title="Litre"
-                          width="80px"
+                          width="100px"
                           headerClassName="text-center fw-bold"
                           format="{0:n1}"
                           cells={{
@@ -1010,7 +1012,7 @@ headerClassName="text-center fw-bold"
                         <GridColumn
                           field="diffLitFat"
                           title="LitFat"
-                          width="80px"
+                          width="100px"
                           headerClassName="text-center fw-bold"
                           format="{0:n1}"
                           cells={{
@@ -1024,7 +1026,7 @@ headerClassName="text-center fw-bold"
                         <GridColumn
                           field="diffLitSnf"
                           title="LitSnf"
-                          width="80px"
+                          width="100px"
                           headerClassName="text-center fw-bold"
                           format="{0:n1}"
                           cells={{
@@ -1038,7 +1040,7 @@ headerClassName="text-center fw-bold"
                         <GridColumn
                           field="fatP"
                           title="Fat%"
-                          width="80px"
+                          width="90px"
                           headerClassName="text-center fw-bold"
                           format="{0:n3}"
                           cells={{
@@ -1052,7 +1054,7 @@ headerClassName="text-center fw-bold"
                         <GridColumn
                           field="snfP"
                           title="Snf%"
-                          width="80px"
+                          width="90px"
                           headerClassName="text-center fw-bold"
                           format="{0:n3}"
                           cells={{

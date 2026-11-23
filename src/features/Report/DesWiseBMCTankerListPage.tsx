@@ -344,6 +344,8 @@ export function DesWiseBMCTankerListPage() {
     return (
       <div>
         <PdfPageHeader
+          titleSize={24}
+          subtitleSize={20}
           title="17. BMC-Tanker3 Register"
           subtitle={`TANKER ARRIVALS FROM BMC TO FBD(TIRUPUR) DAIRY ${formatPdfHeaderDate(selectedFromDate) || '-'}  --  ${formatPdfHeaderDate(selectedToDate) || '-'}`}
         />
@@ -972,13 +974,13 @@ export function DesWiseBMCTankerListPage() {
       </Grid>
 
       {gridData.length > 0 && (
-        <div style={{ position: 'absolute', left: '-10000px', top: 0 }}>
+        <div style={{ position: 'absolute', left: '-10000px', top: 0, width: '2120px' }}>
       <PDFExport
         ref={pdfExportRef}
         paperSize="A3"
         landscape={false}
-        margin={PDF_HEADER_MARGIN}
-        scale={0.46}
+        margin={{ ...PDF_HEADER_MARGIN, top: '2.8cm' }}
+        scale={0.40}
         keepTogether="tr"
         pageTemplate={PageTemplate}
         fileName={`DesWiseBMCTankerList_${
@@ -986,28 +988,28 @@ export function DesWiseBMCTankerListPage() {
         }_${committedFilters?.toDate ?? ''}.pdf`}
       >
         {isPdf && (
-          <div style={{ width: '1820px', fontSize: '16px' }}>
+          <div style={{ width: '2120px' }}>
             <style>{`.desWiseBmcTankerGrid td { height: 48px; }`}</style>
             {/* Group header band — one cell per group, widths match the grid columns below */}
-            <div style={{ display: 'flex', width: '1820px', boxSizing: 'border-box', fontWeight: 'bold', textAlign: 'center', border: '1px solid #dee2e6', borderBottom: 'none', background: '#f8f9fa' }}>
-              <div style={{ width: '320px', flexShrink: 0, padding: '6px 0' }}>&nbsp;</div>
-              <div style={{ width: '400px', flexShrink: 0, padding: '6px 0', borderLeft: '1px solid #dee2e6' }}>Invoiced</div>
-              <div style={{ width: '400px', flexShrink: 0, padding: '6px 0', borderLeft: '1px solid #dee2e6' }}>Ack</div>
-              <div style={{ width: '700px', flexShrink: 0, padding: '6px 0', borderLeft: '1px solid #dee2e6' }}>Difference</div>
+            <div style={{ display: 'flex', width: '2120px', boxSizing: 'border-box', fontWeight: 'bold', fontSize: '22px', textAlign: 'center', border: '1px solid #dee2e6', borderBottom: 'none', background: '#f8f9fa' }}>
+              <div style={{ width: '320px', flexShrink: 0, padding: '8px 0' }}>&nbsp;</div>
+              <div style={{ width: '480px', flexShrink: 0, padding: '8px 0', borderLeft: '1px solid #dee2e6' }}>Invoiced</div>
+              <div style={{ width: '480px', flexShrink: 0, padding: '8px 0', borderLeft: '1px solid #dee2e6' }}>Ack</div>
+              <div style={{ width: '840px', flexShrink: 0, padding: '8px 0', borderLeft: '1px solid #dee2e6' }}>Difference</div>
             </div>
           <Grid
             data={gridData}
             groupable={false}
             sortable={false}
-            className="desWiseBmcTankerGrid"
-            style={{ width: '1820px' }}
+            className="desWiseBmcTankerGrid desWiseBmcTankerPdfGrid"
+            style={{ width: '2120px' }}
             scrollable="none"
           >
             <GridColumn field="serialNo" title="S.No" width="70px" headerClassName="text-center fw-bold" />
             <GridColumn
               field="bmc"
               title="Bmc"
-              width="250px"
+              width="310px"
               headerClassName="text-center fw-bold"
               cells={{
                 footerCell: () => <td style={{ fontWeight: 'bold' }}>Total</td>,
@@ -1016,7 +1018,7 @@ export function DesWiseBMCTankerListPage() {
             <GridColumn
               field="invLitre"
               title="Litre"
-              width="100px"
+              width="120px"
               headerClassName="text-center fw-bold"
               format="{0:n1}"
               cells={{
@@ -1030,7 +1032,7 @@ export function DesWiseBMCTankerListPage() {
             <GridColumn
               field="invLitFat"
               title="LitFat"
-              width="100px"
+              width="120px"
               headerClassName="text-center fw-bold"
               format="{0:n3}"
               cells={{
@@ -1044,7 +1046,7 @@ export function DesWiseBMCTankerListPage() {
             <GridColumn
               field="invLitSnf"
               title="LitSnf"
-              width="100px"
+              width="120px"
               headerClassName="text-center fw-bold"
               format="{0:n3}"
               cells={{
@@ -1058,7 +1060,7 @@ export function DesWiseBMCTankerListPage() {
             <GridColumn
               field="invLitTs"
               title="LtTs"
-              width="100px"
+              width="120px"
               headerClassName="text-center fw-bold"
               format="{0:n3}"
               cells={{
@@ -1072,7 +1074,7 @@ export function DesWiseBMCTankerListPage() {
             <GridColumn
               field="ackLitre"
               title="Litre"
-              width="100px"
+              width="120px"
               headerClassName="text-center fw-bold"
               format="{0:n1}"
               cells={{
@@ -1086,7 +1088,7 @@ export function DesWiseBMCTankerListPage() {
             <GridColumn
               field="ackLitFat"
               title="LitFat"
-              width="100px"
+              width="120px"
               headerClassName="text-center fw-bold"
               format="{0:n3}"
               cells={{
@@ -1100,7 +1102,7 @@ export function DesWiseBMCTankerListPage() {
             <GridColumn
               field="ackLitSnf"
               title="LitSnf"
-              width="100px"
+              width="120px"
               headerClassName="text-center fw-bold"
               format="{0:n3}"
               cells={{
@@ -1114,7 +1116,7 @@ export function DesWiseBMCTankerListPage() {
             <GridColumn
               field="ackLitTs"
               title="LtTs"
-              width="100px"
+              width="120px"
               headerClassName="text-center fw-bold"
               format="{0:n3}"
               cells={{
@@ -1128,7 +1130,7 @@ export function DesWiseBMCTankerListPage() {
             <GridColumn
               field="diffLitre"
               title="Litre"
-              width="100px"
+              width="120px"
               headerClassName="text-center fw-bold"
               format="{0:n1}"
               cells={{
@@ -1142,7 +1144,7 @@ export function DesWiseBMCTankerListPage() {
             <GridColumn
               field="diffLitFat"
               title="LitFat"
-              width="100px"
+              width="120px"
               headerClassName="text-center fw-bold"
               format="{0:n3}"
               cells={{
@@ -1156,7 +1158,7 @@ export function DesWiseBMCTankerListPage() {
             <GridColumn
               field="diffLitFatP"
               title="LitFat%"
-              width="100px"
+              width="120px"
               headerClassName="text-center fw-bold"
               format="{0:n3}"
               cells={{
@@ -1170,7 +1172,7 @@ export function DesWiseBMCTankerListPage() {
             <GridColumn
               field="diffLitSnf"
               title="LitSnf"
-              width="100px"
+              width="120px"
               headerClassName="text-center fw-bold"
               format="{0:n3}"
               cells={{
@@ -1184,7 +1186,7 @@ export function DesWiseBMCTankerListPage() {
             <GridColumn
               field="diffLitSnfP"
               title="LitSnf%"
-              width="100px"
+              width="120px"
               headerClassName="text-center fw-bold"
               format="{0:n3}"
               cells={{
@@ -1198,7 +1200,7 @@ export function DesWiseBMCTankerListPage() {
             <GridColumn
               field="diffLitTs"
               title="LitTs"
-              width="100px"
+              width="120px"
               headerClassName="text-center fw-bold"
               format="{0:n3}"
               cells={{
@@ -1212,7 +1214,7 @@ export function DesWiseBMCTankerListPage() {
             <GridColumn
               field="diffLitTsP"
               title="LitTs%"
-              width="100px"
+              width="120px"
               headerClassName="text-center fw-bold"
               format="{0:n3}"
               cells={{

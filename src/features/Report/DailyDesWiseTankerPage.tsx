@@ -209,7 +209,6 @@ export function DailyDesWiseTankerPage() {
   const excelExportRef = useRef<ExcelExport>(null)
   const [isPdf, setIsPdf] = useState(false)
   const [showNoDataDialog, setShowNoDataDialog] = useState(false)
-
   const { data: destinationList = [] } = useGetDestinations()
   const destinations = useMemo(
     () => [ALL_DESTINATION, ...destinationList],
@@ -337,6 +336,8 @@ export function DailyDesWiseTankerPage() {
   const PageTemplate = (props: { pageNum: number; totalPages: number }) => (
     <>
       <PdfPageHeader
+        titleSize={24}
+        subtitleSize={20}
         title="15. DesWiseTanker Daily Abstract"
         subtitle={`TANKER ARRIVALS FROM BMC TO FBD(TIRUPUR) DAIRY FOR THE PERIOD : ${selectedDate ? selectedDate.toLocaleDateString('en-GB').replace(/\//g, '-') : '-'}`}
       />
@@ -763,13 +764,13 @@ export function DailyDesWiseTankerPage() {
       </Grid>
 
       {gridData.length > 0 && (
-        <div style={{ position: 'absolute', left: '-10000px', top: 0 }}>
+        <div style={{ position: 'absolute', left: '-10000px', top: 0, width: '2200px' }}>
           <PDFExport
             ref={pdfExportRef}
-            paperSize="A4"
+            paperSize="A3"
             landscape={false}
-            margin={PDF_HEADER_MARGIN}
-            scale={0.3}
+            margin={{ ...PDF_HEADER_MARGIN, top: '2.8cm' }}
+            scale={0.36}
             repeatHeaders
             keepTogether="tr"
             pageTemplate={PageTemplate}
@@ -777,29 +778,29 @@ export function DailyDesWiseTankerPage() {
           >
               {isPdf && (
                 <>
-                  <div style={{ textAlign: 'left', fontWeight: 'bold', marginBottom: '8px' }}>
+                  <div style={{ textAlign: 'left', fontWeight: 'bold', fontSize: '22px', marginBottom: '8px' }}>
                     Acknowledgement Type : {selectedDestination?.name ?? '-'}
                   </div>
-                  <div style={{ width: '1930px', margin: '0 auto' }}>
+                  <div style={{ width: '2200px', margin: '0 auto' }}>
                     {/* Group header band — one cell per group, widths match the grid columns below */}
-                    <div style={{ display: 'flex', width: '1930px', boxSizing: 'border-box', fontWeight: 'bold', textAlign: 'center', border: '1px solid #dee2e6', borderBottom: 'none', background: '#f8f9fa' }}>
-                      <div style={{ width: '620px', flexShrink: 0, padding: '6px 0' }}>&nbsp;</div>
-                      <div style={{ width: '430px', flexShrink: 0, padding: '6px 0', borderLeft: '1px solid #dee2e6' }}>Invoiced</div>
-                      <div style={{ width: '430px', flexShrink: 0, padding: '6px 0', borderLeft: '1px solid #dee2e6' }}>Ack</div>
-                      <div style={{ width: '270px', flexShrink: 0, padding: '6px 0', borderLeft: '1px solid #dee2e6' }}>Difference</div>
-                      <div style={{ width: '180px', flexShrink: 0, padding: '6px 0', borderLeft: '1px solid #dee2e6' }}>Gain/Loss</div>
+                    <div style={{ display: 'flex', width: '2200px', boxSizing: 'border-box', fontWeight: 'bold', fontSize: '22px', textAlign: 'center', border: '1px solid #dee2e6', borderBottom: 'none', background: '#f8f9fa' }}>
+                      <div style={{ width: '700px', flexShrink: 0, padding: '8px 0' }}>&nbsp;</div>
+                      <div style={{ width: '500px', flexShrink: 0, padding: '8px 0', borderLeft: '1px solid #dee2e6' }}>Invoiced</div>
+                      <div style={{ width: '500px', flexShrink: 0, padding: '8px 0', borderLeft: '1px solid #dee2e6' }}>Ack</div>
+                      <div style={{ width: '300px', flexShrink: 0, padding: '8px 0', borderLeft: '1px solid #dee2e6' }}>Difference</div>
+                      <div style={{ width: '200px', flexShrink: 0, padding: '8px 0', borderLeft: '1px solid #dee2e6' }}>Gain/Loss</div>
                     </div>
                   <Grid
                     data={gridData}
                     groupable={false}
                     sortable={false}
                     scrollable="none"
-                    className="dailyDesWiseTankerGrid"
-                    style={{ width: '1930px' }}
+                    className="dailyDesWiseTankerGrid dailyDesWiseTankerPdfGrid"
+                    style={{ width: '2200px' }}
                   >
                     <GridColumn field="serialNo" title="S.No" width="70px" headerClassName="text-center fw-bold"/>
-                    <GridColumn field="bmc" title="Bmc" width="250px" headerClassName="text-center fw-bold"/>
-                    <GridColumn field="tankerNo" title="TankerNo" width="150px" headerClassName="text-center fw-bold"/>
+                    <GridColumn field="bmc" title="Bmc" width="300px" headerClassName="text-center fw-bold"/>
+                    <GridColumn field="tankerNo" title="TankerNo" width="180px" headerClassName="text-center fw-bold"/>
                     <GridColumn field="invNo" title="Inv No" width="150px" headerClassName="text-center fw-bold"
                       cells={{
                         footerCell: () => <td style={{ fontWeight: 'bold' }}>Total</td>,
@@ -808,7 +809,7 @@ export function DailyDesWiseTankerPage() {
                       <GridColumn
                         field="invLitre"
                         title="Litre"
-                        width="90px"
+                        width="100px"
                         headerClassName="text-center fw-bold"
                         format="{0:n1}"
                         cells={{
@@ -822,7 +823,7 @@ export function DailyDesWiseTankerPage() {
                       <GridColumn
                         field="invFat"
                         title="Fat"
-                        width="80px"
+                        width="100px"
                         headerClassName="text-center fw-bold"
                         format="{0:n1}"
                         cells={{
@@ -836,7 +837,7 @@ export function DailyDesWiseTankerPage() {
                       <GridColumn
                         field="invSnf"
                         title="Snf"
-                        width="80px"
+                        width="100px"
                         headerClassName="text-center fw-bold"
                         format="{0:n1}"
                         cells={{
@@ -850,7 +851,7 @@ export function DailyDesWiseTankerPage() {
                       <GridColumn
                         field="invLitFat"
                         title="LitFat"
-                        width="90px"
+                        width="100px"
                         headerClassName="text-center fw-bold"
                         format="{0:n3}"
                         cells={{
@@ -864,7 +865,7 @@ export function DailyDesWiseTankerPage() {
                       <GridColumn
                         field="invLitSnf"
                         title="LitSnf"
-                        width="90px"
+                        width="100px"
                         headerClassName="text-center fw-bold"
                         format="{0:n3}"
                         cells={{
@@ -878,7 +879,7 @@ export function DailyDesWiseTankerPage() {
                       <GridColumn
                         field="ackLitre"
                         title="Litre"
-                        width="90px"
+                        width="100px"
                         headerClassName="text-center fw-bold"
                         format="{0:n1}"
                         cells={{
@@ -892,7 +893,7 @@ export function DailyDesWiseTankerPage() {
                       <GridColumn
                         field="ackFat"
                         title="Fat"
-                        width="80px"
+                        width="100px"
                         headerClassName="text-center fw-bold"
                         format="{0:n1}"
                         cells={{
@@ -906,7 +907,7 @@ export function DailyDesWiseTankerPage() {
                       <GridColumn
                         field="ackSnf"
                         title="Snf"
-                        width="80px"
+                        width="100px"
                         headerClassName="text-center fw-bold"
                         format="{0:n1}"
                         cells={{
@@ -920,7 +921,7 @@ export function DailyDesWiseTankerPage() {
                       <GridColumn
                         field="ackLitFat"
                         title="LitFat"
-                        width="90px"
+                        width="100px"
                         headerClassName="text-center fw-bold"
                         format="{0:n3}"
                         cells={{
@@ -934,7 +935,7 @@ export function DailyDesWiseTankerPage() {
                       <GridColumn
                         field="ackLitSnf"
                         title="LitSnf"
-                        width="90px"
+                        width="100px"
                         headerClassName="text-center fw-bold"
                         format="{0:n3}"
                         cells={{
@@ -948,7 +949,7 @@ export function DailyDesWiseTankerPage() {
                       <GridColumn
                         field="diffLitre"
                         title="Litre"
-                        width="90px"
+                        width="100px"
                         headerClassName="text-center fw-bold"
                         format="{0:n1}"
                         cells={{
@@ -962,7 +963,7 @@ export function DailyDesWiseTankerPage() {
                       <GridColumn
                         field="diffLitFat"
                         title="LitFat"
-                        width="90px"
+                        width="100px"
                         headerClassName="text-center fw-bold"
                         format="{0:n3}"
                         cells={{
@@ -976,7 +977,7 @@ export function DailyDesWiseTankerPage() {
                       <GridColumn
                         field="diffLitSnf"
                         title="LitSnf"
-                        width="90px"
+                        width="100px"
                         headerClassName="text-center fw-bold"
                         format="{0:n3}"
                         cells={{
@@ -990,7 +991,7 @@ export function DailyDesWiseTankerPage() {
                       <GridColumn
                         field="fatP"
                         title="Fat%"
-                        width="90px"
+                        width="100px"
                         headerClassName="text-center fw-bold"
                         format="{0:n1}"
                         cells={{
@@ -1004,7 +1005,7 @@ export function DailyDesWiseTankerPage() {
                       <GridColumn
                         field="snfP"
                         title="Snf%"
-                        width="90px"
+                        width="100px"
                         headerClassName="text-center fw-bold"
                         format="{0:n1}"
                         cells={{

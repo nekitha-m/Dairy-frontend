@@ -119,6 +119,31 @@ label {
   padding-right: 10px;
 }
 
+// DesWiseBMCTankerList PDF export: bigger text than the on-screen grid.
+// The page scale is 0.37 so the 2120px-wide grid still fits the A3 page width.
+.desWiseBmcTankerPdfGrid {
+  font-size: 22px !important;
+}
+
+.desWiseBmcTankerPdfGrid .k-table-td,
+.desWiseBmcTankerPdfGrid .k-table-th,
+.desWiseBmcTankerPdfGrid td,
+.desWiseBmcTankerPdfGrid th {
+  font-size: 22px !important;
+  line-height: 1.4 !important;
+  padding: 8px 5px !important;
+}
+
+.desWiseBmcTankerPdfGrid .k-table-th,
+.desWiseBmcTankerPdfGrid th {
+  font-weight: bold !important;
+}
+
+.desWiseBmcTankerPdfGrid tfoot td {
+  font-size: 22px !important;
+  font-weight: bold !important;
+}
+
 // Same row/cell size as the DayWiseHonorariumList report grid.
 .desAckAbnormalGrid .k-table-td,
 .desAckAbnormalGrid .k-table-th {
@@ -137,6 +162,31 @@ label {
   padding-right: 10px;
 }
 
+// BmcWiseTankerarvalsList PDF export: bigger text than the on-screen grid.
+// The page scale is 0.36 so the 2200px-wide grid still fits the A3 page width.
+.bmcWiseTankerarvalsPdfGrid {
+  font-size: 22px !important;
+}
+
+.bmcWiseTankerarvalsPdfGrid .k-table-td,
+.bmcWiseTankerarvalsPdfGrid .k-table-th,
+.bmcWiseTankerarvalsPdfGrid td,
+.bmcWiseTankerarvalsPdfGrid th {
+  font-size: 22px !important;
+  line-height: 1.4 !important;
+  padding: 8px 5px !important;
+}
+
+.bmcWiseTankerarvalsPdfGrid .k-table-th,
+.bmcWiseTankerarvalsPdfGrid th {
+  font-weight: bold !important;
+}
+
+.bmcWiseTankerarvalsPdfGrid tfoot td {
+  font-size: 22px !important;
+  font-weight: bold !important;
+}
+
 // Same row/cell size as the DayWiseHonorariumList report grid.
 .bmcWiseTankerGrid .k-table-td,
 .bmcWiseTankerGrid .k-table-th {
@@ -144,6 +194,31 @@ label {
   padding-bottom: 6px;
   padding-left: 10px;
   padding-right: 10px;
+}
+
+// BmcWiseTankerList PDF export: bigger text than the on-screen grid.
+// The page scale is 0.36 so the 2220px-wide grid still fits the A3 page width.
+.bmcWiseTankerPdfGrid {
+  font-size: 22px !important;
+}
+
+.bmcWiseTankerPdfGrid .k-table-td,
+.bmcWiseTankerPdfGrid .k-table-th,
+.bmcWiseTankerPdfGrid td,
+.bmcWiseTankerPdfGrid th {
+  font-size: 22px !important;
+  line-height: 1.4 !important;
+  padding: 8px 5px !important;
+}
+
+.bmcWiseTankerPdfGrid .k-table-th,
+.bmcWiseTankerPdfGrid th {
+  font-weight: bold !important;
+}
+
+.bmcWiseTankerPdfGrid tfoot td {
+  font-size: 22px !important;
+  font-weight: bold !important;
 }
 
 // Same row/cell size as the DayWiseHonorariumList report grid.
@@ -207,6 +282,31 @@ label {
   padding-bottom: 6px;
   padding-left: 10px;
   padding-right: 10px;
+}
+
+// Daily Ack List PDF export: bigger text, set apart from the on-screen grid's cell size.
+// The page scale is 0.42 so the 1860px-wide grid still fits the A3 page width.
+.dailyAckPdfGrid {
+  font-size: 18px !important;
+}
+
+.dailyAckPdfGrid .k-table-td,
+.dailyAckPdfGrid .k-table-th,
+.dailyAckPdfGrid td,
+.dailyAckPdfGrid th {
+  font-size: 22px !important;
+  line-height: 1.4 !important;
+  padding: 8px 5px !important;
+}
+
+.dailyAckPdfGrid .k-table-th,
+.dailyAckPdfGrid th {
+  font-weight: bold !important;
+}
+
+.dailyAckPdfGrid tfoot td {
+  font-size: 22px !important;
+  font-weight: bold !important;
 }
 
 // Same row/cell size as the DayWiseHonorariumList report grid.
@@ -363,6 +463,31 @@ label {
   padding-bottom: 6px;
   padding-left: 10px;
   padding-right: 10px;
+}
+
+// DesWiseTanker Daily Abstract PDF export: bigger text than the on-screen grid.
+// The page scale is 0.4 so the 1930px-wide grid still fits the A3 page width.
+.dailyDesWiseTankerPdfGrid {
+  font-size: 22px !important;
+}
+
+.dailyDesWiseTankerPdfGrid .k-table-td,
+.dailyDesWiseTankerPdfGrid .k-table-th,
+.dailyDesWiseTankerPdfGrid td,
+.dailyDesWiseTankerPdfGrid th {
+  font-size: 22px !important;
+  line-height: 1.4 !important;
+  padding: 8px 5px !important;
+}
+
+.dailyDesWiseTankerPdfGrid .k-table-th,
+.dailyDesWiseTankerPdfGrid th {
+  font-weight: bold !important;
+}
+
+.dailyDesWiseTankerPdfGrid tfoot td {
+  font-size: 22px !important;
+  font-weight: bold !important;
 }
 
 // Matches the Destination DropDownList's box to the From/To date inputs

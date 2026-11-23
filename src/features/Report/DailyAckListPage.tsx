@@ -71,6 +71,14 @@ const calculateRow = (item: DailyAckList): DailyAckGridRow => {
     rLitSnf: Number(Number(item.arLitSnf ?? 0).toFixed(3)),
   }
 }
+// PDF export layout, in px before the page scale: the group band above the grid is
+// built from the same numbers as the columns so Front/Middle/Rear sit over their own columns.
+const PDF_ADV_WIDTH = 120
+const PDF_BMC_WIDTH = 300
+const PDF_GROUP_WIDTH = 480
+const PDF_LEAD_WIDTH = PDF_ADV_WIDTH + PDF_BMC_WIDTH
+const PDF_GRID_WIDTH = PDF_LEAD_WIDTH + 3 * PDF_GROUP_WIDTH
+
 export function DailyAckListPage() {
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date())
   const [selectedBmc, setSelectedBmc] = useState<Bmc>(ALL_BMC)
@@ -213,6 +221,8 @@ export function DailyAckListPage() {
   const PageTemplate = (props: { pageNum: number; totalPages: number }) => (
     <>
     <PdfPageHeader
+      titleSize={24}
+      subtitleSize={20}
       title="5. BMCWiseAckReg(Daily Abstract)"
       subtitle={`BMC ACKNOWLEDGEMENT REGISTER FOR THE PERIOD ${committedFilters?.date ?? '-'}`}
     />
@@ -650,40 +660,40 @@ export function DailyAckListPage() {
       </Grid>
 
       {gridData.length > 0 && (
-        <div style={{ position: 'absolute', left: '-10000px', top: 0 }}>
+        <div style={{ position: 'absolute', left: '-10000px', top: 0, width: `${PDF_GRID_WIDTH}px` }}>
           <PDFExport
             ref={pdfExportRef}
             paperSize="A3"
             landscape={false}
-            margin={PDF_HEADER_MARGIN}
-            scale={0.5}
+            margin={{ ...PDF_HEADER_MARGIN, top: '2.8cm' }}
+            scale={0.42}
             keepTogether="tr"
             pageTemplate={PageTemplate}
             fileName={`BMCWiseAckRegDailyAbstract_${committedFilters?.date ?? ''}.pdf`}
           >
             {isPdf && (
               <>
-                <div style={{ width: '1640px' }}>
+                <div style={{ width: `${PDF_GRID_WIDTH}px` }}>
                   {/* Group header band — one cell per group, widths match the grid columns below */}
-                  <div style={{ display: 'flex', width: '1640px', boxSizing: 'border-box', fontWeight: 'bold', textAlign: 'center', border: '1px solid #dee2e6', borderBottom: 'none', background: '#f8f9fa' }}>
-                    <div style={{ width: '350px', flexShrink: 0, padding: '6px 0' }}>&nbsp;</div>
-                    <div style={{ width: '430px', flexShrink: 0, padding: '6px 0', borderLeft: '1px solid #dee2e6' }}>Front</div>
-                    <div style={{ width: '430px', flexShrink: 0, padding: '6px 0', borderLeft: '1px solid #dee2e6' }}>Middle</div>
-                    <div style={{ width: '430px', flexShrink: 0, padding: '6px 0', borderLeft: '1px solid #dee2e6' }}>Rear</div>
+                  <div style={{ display: 'flex', width: `${PDF_GRID_WIDTH}px`, boxSizing: 'border-box', fontWeight: 'bold', fontSize: '22px', textAlign: 'center', border: '1px solid #dee2e6', borderBottom: 'none', background: '#f8f9fa' }}>
+                    <div style={{ width: `${PDF_LEAD_WIDTH}px`, flexShrink: 0, padding: '8px 0' }}>&nbsp;</div>
+                    <div style={{ width: `${PDF_GROUP_WIDTH}px`, flexShrink: 0, padding: '8px 0', borderLeft: '1px solid #dee2e6' }}>Front</div>
+                    <div style={{ width: `${PDF_GROUP_WIDTH}px`, flexShrink: 0, padding: '8px 0', borderLeft: '1px solid #dee2e6' }}>Middle</div>
+                    <div style={{ width: `${PDF_GROUP_WIDTH}px`, flexShrink: 0, padding: '8px 0', borderLeft: '1px solid #dee2e6' }}>Rear</div>
                   </div>
                 <Grid
                   data={gridData}
                   groupable={false}
                   sortable={false}
                   scrollable="none"
-                  className="dailyAckGrid"
-                  style={{ width: '1640px' }}
+                  className="dailyAckGrid dailyAckPdfGrid"
+                  style={{ width: `${PDF_GRID_WIDTH}px` }}
                 >
-                  <GridColumn field="advNo" title="Adv No" width="100px" headerClassName="text-center fw-bold" />
+                  <GridColumn field="advNo" title="Adv No" width={`${PDF_ADV_WIDTH}px`} headerClassName="text-center fw-bold" />
                   <GridColumn
                     field="bmc"
                     title="Bmc"
-                    width="250px"
+                    width={`${PDF_BMC_WIDTH}px`}
                     headerClassName="text-center fw-bold"
                     cells={{
                       footerCell: () => <td style={{ fontWeight: 'bold' }}>Total</td>,
@@ -692,7 +702,7 @@ export function DailyAckListPage() {
                   <GridColumn
                     field="fLitre"
                     title="Litre"
-                    width="90px"
+                    width="100px"
                     headerClassName="text-center fw-bold"
                     format="{0:n1}"
                     cells={{
@@ -706,7 +716,7 @@ export function DailyAckListPage() {
                   <GridColumn
                     field="fFat"
                     title="Fat"
-                    width="80px"
+                    width="90px"
                     headerClassName="text-center fw-bold"
                     format="{0:n1}"
                     cells={{
@@ -720,7 +730,7 @@ export function DailyAckListPage() {
                   <GridColumn
                     field="fSnf"
                     title="Snf"
-                    width="80px"
+                    width="90px"
                     headerClassName="text-center fw-bold"
                     format="{0:n1}"
                     cells={{
@@ -734,7 +744,7 @@ export function DailyAckListPage() {
                   <GridColumn
                     field="fLitFat"
                     title="LitFat"
-                    width="90px"
+                    width="100px"
                     headerClassName="text-center fw-bold"
                     format="{0:n3}"
                     cells={{
@@ -748,7 +758,7 @@ export function DailyAckListPage() {
                   <GridColumn
                     field="fLitSnf"
                     title="LitSnf"
-                    width="90px"
+                    width="100px"
                     headerClassName="text-center fw-bold"
                     format="{0:n3}"
                     cells={{
@@ -762,7 +772,7 @@ export function DailyAckListPage() {
                   <GridColumn
                     field="mLitre"
                     title="Litre"
-                    width="90px"
+                    width="100px"
                     headerClassName="text-center fw-bold"
                     format="{0:n1}"
                     cells={{
@@ -776,7 +786,7 @@ export function DailyAckListPage() {
                   <GridColumn
                     field="mFat"
                     title="Fat"
-                    width="80px"
+                    width="90px"
                     headerClassName="text-center fw-bold"
                     format="{0:n1}"
                     cells={{
@@ -790,7 +800,7 @@ export function DailyAckListPage() {
                   <GridColumn
                     field="mSnf"
                     title="Snf"
-                    width="80px"
+                    width="90px"
                     headerClassName="text-center fw-bold"
                     format="{0:n1}"
                     cells={{
@@ -804,7 +814,7 @@ export function DailyAckListPage() {
                   <GridColumn
                     field="mLitFat"
                     title="LitFat"
-                    width="90px"
+                    width="100px"
                     headerClassName="text-center fw-bold"
                     format="{0:n3}"
                     cells={{
@@ -818,7 +828,7 @@ export function DailyAckListPage() {
                   <GridColumn
                     field="mLitSnf"
                     title="LitSnf"
-                    width="90px"
+                    width="100px"
                     headerClassName="text-center fw-bold"
                     format="{0:n3}"
                     cells={{
@@ -832,7 +842,7 @@ export function DailyAckListPage() {
                   <GridColumn
                     field="rLitre"
                     title="Litre"
-                    width="90px"
+                    width="100px"
                     headerClassName="text-center fw-bold"
                     format="{0:n1}"
                     cells={{
@@ -846,7 +856,7 @@ export function DailyAckListPage() {
                   <GridColumn
                     field="rFat"
                     title="Fat"
-                    width="80px"
+                    width="90px"
                     headerClassName="text-center fw-bold"
                     format="{0:n1}"
                     cells={{
@@ -860,7 +870,7 @@ export function DailyAckListPage() {
                   <GridColumn
                     field="rSnf"
                     title="Snf"
-                    width="80px"
+                    width="90px"
                     headerClassName="text-center fw-bold"
                     format="{0:n1}"
                     cells={{
@@ -874,7 +884,7 @@ export function DailyAckListPage() {
                   <GridColumn
                     field="rLitFat"
                     title="LitFat"
-                    width="90px"
+                    width="100px"
                     headerClassName="text-center fw-bold"
                     format="{0:n3}"
                     cells={{
@@ -888,7 +898,7 @@ export function DailyAckListPage() {
                   <GridColumn
                     field="rLitSnf"
                     title="LitSnf"
-                    width="90px"
+                    width="100px"
                     headerClassName="text-center fw-bold"
                     format="{0:n3}"
                     cells={{
