@@ -669,11 +669,11 @@ export function CheckAckListPage() {
               title="Gravity"
               width="130px"
                headerClassName="text-center fw-bold"
-              format="{0:n2}"
+              format="{0:n3}"
               cells={{
                 footerCell: () => (
                   <td style={{ fontWeight: 'bold', textAlign: 'right', whiteSpace: 'nowrap', textOverflow: 'clip' }}>
-                    {totals.gravity.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    {totals.gravity.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })}
                   </td>
                 ),
               }}
@@ -738,7 +738,7 @@ export function CheckAckListPage() {
                       <GridColumn field="rLitre" title="Litre" width="80px" format="{0:n1}" headerClassName="text-center fw-bold" />
                       <GridColumn field="rFat" title="Fat" width="70px" format="{0:n1}" headerClassName="text-center fw-bold" />
                       <GridColumn field="rSnf" title="Snf" width="70px" format="{0:n1}" headerClassName="text-center fw-bold" />
-                      <GridColumn field="gravity" title="Gravity" width="80px" format="{0:n2}" headerClassName="text-center fw-bold" />
+                      <GridColumn field="gravity" title="Gravity" width="80px" format="{0:n3}"headerClassName="text-center fw-bold" />
                       <GridColumn field="kg" title="KG" width="70px" format="{0:n1}" headerClassName="text-center fw-bold" />
                       <GridColumn field="destination" title="Destination" width="130px" headerClassName="text-center fw-bold" />
                     </Grid>

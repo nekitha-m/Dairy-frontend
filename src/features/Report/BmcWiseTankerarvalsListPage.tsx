@@ -129,20 +129,20 @@ const calculateRow = (
     tankerNo: item.tankerNo ?? '',
     invNo: item.invoiceNo ?? '',
     invLitre: Number(invLitre.toFixed(1)),
-    invFat: Number(invFat.toFixed(3)),
-    invSnf: Number(invSnf.toFixed(3)),
+    invFat: Number(invFat.toFixed(1)),
+    invSnf: Number(invSnf.toFixed(1)),
     invLitFat: Number(invLitFat.toFixed(3)),
-    invLitSnf: Number(invLitSnf.toFixed(1)),
-    ackLitre: Number(ackLitre.toFixed(3)),
-    ackFat: Number(ackFat.toFixed(3)),
-    ackSnf: Number(ackSnf.toFixed(3)),
-    ackLitFat: Number(ackLitFat.toFixed(1)),
+    invLitSnf: Number(invLitSnf.toFixed(3)),
+    ackLitre: Number(ackLitre.toFixed(1)),
+    ackFat: Number(ackFat.toFixed(1)),
+    ackSnf: Number(ackSnf.toFixed(1)),
+    ackLitFat: Number(ackLitFat.toFixed(3)),
     ackLitSnf: Number(ackLitSnf.toFixed(3)),
-    diffLitre: Number(diffLitre.toFixed(3)),
+    diffLitre: Number(diffLitre.toFixed(1)),
     diffLitFat: Number(diffLitFat.toFixed(3)),
     diffLitSnf: Number(diffLitSnf.toFixed(3)),
-    fatP: Number(fatP.toFixed(3)),
-    snfP: Number(snfP.toFixed(3)),
+    fatP: Number(fatP.toFixed(1)),
+    snfP: Number(snfP.toFixed(1)),
   }
 }
 // Returns 0 instead of NaN/Infinity when the denominator is 0 (e.g. no litres on a row)
@@ -552,7 +552,7 @@ export function BmcWiseTankerarvalsListPage() {
             <GridColumn title="Invoiced" headerClassName="text-center fw-bold">
               <GridColumn field="invLitre"title="Litre"width="125px"
 headerClassName="text-center fw-bold"
-                format="{0:n1}"
+                format="{0:0.0}"
                 cells={{
                   footerCell: () => (
                     <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
@@ -566,11 +566,11 @@ headerClassName="text-center fw-bold"
                 title="Fat"
                 width="125px"
                 headerClassName="text-center fw-bold"
-                format="{0:n3}"
+                format="{0:0.0}"
                 cells={{
                   footerCell: () => (
                     <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                      {totals.invFat.toFixed(3)}
+                      {totals.invFat.toFixed(1)}
                     </td>
                   ),
                 }}
@@ -580,11 +580,11 @@ headerClassName="text-center fw-bold"
                 title="Snf"
                 width="125px"
                 headerClassName="text-center fw-bold"
-                format="{0:n3}"
+                format="{0:0.0}"
                 cells={{
                   footerCell: () => (
                     <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                      {totals.invSnf.toFixed(3)}
+                      {totals.invSnf.toFixed(1)}
                     </td>
                   ),
                 }}
@@ -594,11 +594,11 @@ headerClassName="text-center fw-bold"
                 title="LitFat"
                 width="125px"
                 headerClassName="text-center fw-bold"
-                format="{0:n1}"
+                format="{0:0.000}"
                 cells={{
                   footerCell: () => (
                     <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                      {totals.invLitFat.toFixed(1)}
+                      {totals.invLitFat.toFixed(3)}
                     </td>
                   ),
                 }}
@@ -608,11 +608,11 @@ headerClassName="text-center fw-bold"
                 title="LitSnf"
                 width="125px"
                 headerClassName="text-center fw-bold"
-                format="{0:n1}"
+                format="{0:0.000}"
                 cells={{
                   footerCell: () => (
                     <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                      {totals.invLitSnf.toFixed(1)}
+                      {totals.invLitSnf.toFixed(3)}
                     </td>
                   ),
                 }}
@@ -625,7 +625,7 @@ headerClassName="text-center fw-bold"
                 title="Litre"
                 width="125px"
                 headerClassName="text-center fw-bold"
-                format="{0:n1}"
+                format="{0:0.0}"
                 cells={{
                   footerCell: () => (
                     <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
@@ -639,11 +639,11 @@ headerClassName="text-center fw-bold"
                 title="Fat"
                 width="125px"
                 headerClassName="text-center fw-bold"
-                format="{0:n3}"
+                format="{0:0.0}"
                 cells={{
                   footerCell: () => (
                     <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                      {totals.ackFat.toFixed(3)}
+                      {totals.ackFat.toFixed(1)}
                     </td>
                   ),
                 }}
@@ -653,11 +653,11 @@ headerClassName="text-center fw-bold"
                 title="Snf"
                 width="125px"
                 headerClassName="text-center fw-bold"
-                format="{0:n3}"
+                format="{0:0.0}"
                 cells={{
                   footerCell: () => (
                     <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                      {totals.ackSnf.toFixed(3)}
+                      {totals.ackSnf.toFixed(1)}
                     </td>
                   ),
                 }}
@@ -667,11 +667,11 @@ headerClassName="text-center fw-bold"
                 title="LitFat"
                 width="125px"
                 headerClassName="text-center fw-bold"
-                format="{0:n1}"
+                format="{0:0.000}"
                 cells={{
                   footerCell: () => (
                     <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                      {totals.ackLitFat.toFixed(1)}
+                      {totals.ackLitFat.toFixed(3)}
                     </td>
                   ),
                 }}
@@ -681,11 +681,11 @@ headerClassName="text-center fw-bold"
                 title="LitSnf"
                 width="125px"
                 headerClassName="text-center fw-bold"
-                format="{0:n1}"
+                format="{0:0.000}"
                 cells={{
                   footerCell: () => (
                     <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                      {totals.ackLitSnf.toFixed(1)}
+                      {totals.ackLitSnf.toFixed(3)}
                     </td>
                   ),
                 }}
@@ -698,7 +698,7 @@ headerClassName="text-center fw-bold"
                 title="Litre"
                 width="125px"
                 headerClassName="text-center fw-bold"
-                format="{0:n1}"
+                format="{0:0.0}"
                 cells={{
                   footerCell: () => (
                     <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
@@ -712,11 +712,11 @@ headerClassName="text-center fw-bold"
                 title="LitFat"
                 width="125px"
                 headerClassName="text-center fw-bold"
-                format="{0:n1}"
+                format="{0:0.000}"
                 cells={{
                   footerCell: () => (
                     <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                      {totals.diffLitFat.toFixed(1)}
+                      {totals.diffLitFat.toFixed(3)}
                     </td>
                   ),
                 }}
@@ -726,11 +726,11 @@ headerClassName="text-center fw-bold"
                 title="LitSnf"
                 width="125px"
                 headerClassName="text-center fw-bold"
-                format="{0:n1}"
+                format="{0:0.000}"
                 cells={{
                   footerCell: () => (
                     <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                      {totals.diffLitSnf.toFixed(1)}
+                      {totals.diffLitSnf.toFixed(3)}
                     </td>
                   ),
                 }}
@@ -743,11 +743,11 @@ headerClassName="text-center fw-bold"
                 title="Fat%"
                 width="125px"
                 headerClassName="text-center fw-bold"
-                format="{0:n3}"
+                format="{0:0.0}"
                 cells={{
                   footerCell: () => (
                     <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                      {totals.fatP.toFixed(3)}
+                      {totals.fatP.toFixed(1)}
                     </td>
                   ),
                 }}
@@ -757,11 +757,11 @@ headerClassName="text-center fw-bold"
                 title="Snf%"
                 width="125px"
                 headerClassName="text-center fw-bold"
-                format="{0:n3}"
+                format="{0:0.0}"
                 cells={{
                   footerCell: () => (
                     <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                      {totals.snfP.toFixed(3)}
+                      {totals.snfP.toFixed(1)}
                     </td>
                   ),
                 }}
@@ -782,30 +782,30 @@ headerClassName="text-center fw-bold"
         <ExcelExportColumn field="invNo" title="Inv No" width={200} />
 
         <ExcelExportColumn title="Invoiced">
-          <ExcelExportColumn field="invLitre" title="Litre" width={90} />
-          <ExcelExportColumn field="invFat" title="Fat" width={80} />
-          <ExcelExportColumn field="invSnf" title="Snf" width={80} />
-          <ExcelExportColumn field="invLitFat" title="LitFat" width={90} />
-          <ExcelExportColumn field="invLitSnf" title="LitSnf" width={90} />
+          <ExcelExportColumn field="invLitre" title="Litre" width={90} cellOptions={{ format: '0.0' }} />
+          <ExcelExportColumn field="invFat" title="Fat" width={80} cellOptions={{ format: '0.0' }} />
+          <ExcelExportColumn field="invSnf" title="Snf" width={80} cellOptions={{ format: '0.0' }} />
+          <ExcelExportColumn field="invLitFat" title="LitFat" width={90} cellOptions={{ format: '0.000' }} />
+          <ExcelExportColumn field="invLitSnf" title="LitSnf" width={90} cellOptions={{ format: '0.000' }} />
         </ExcelExportColumn>
 
         <ExcelExportColumn title="Ack">
-          <ExcelExportColumn field="ackLitre" title="Litre" width={90} />
-          <ExcelExportColumn field="ackFat" title="Fat" width={80} />
-          <ExcelExportColumn field="ackSnf" title="Snf" width={80} />
-          <ExcelExportColumn field="ackLitFat" title="LitFat" width={90} />
-          <ExcelExportColumn field="ackLitSnf" title="LitSnf" width={90} />
+          <ExcelExportColumn field="ackLitre" title="Litre" width={90} cellOptions={{ format: '0.0' }} />
+          <ExcelExportColumn field="ackFat" title="Fat" width={80} cellOptions={{ format: '0.0' }} />
+          <ExcelExportColumn field="ackSnf" title="Snf" width={80} cellOptions={{ format: '0.0' }} />
+          <ExcelExportColumn field="ackLitFat" title="LitFat" width={90} cellOptions={{ format: '0.000' }} />
+          <ExcelExportColumn field="ackLitSnf" title="LitSnf" width={90} cellOptions={{ format: '0.000' }} />
         </ExcelExportColumn>
 
         <ExcelExportColumn title="Difference">
-          <ExcelExportColumn field="diffLitre" title="Litre" width={90} />
-          <ExcelExportColumn field="diffLitFat" title="LitFat" width={90} />
-          <ExcelExportColumn field="diffLitSnf" title="LitSnf" width={90} />
+          <ExcelExportColumn field="diffLitre" title="Litre" width={90} cellOptions={{ format: '0.0' }} />
+          <ExcelExportColumn field="diffLitFat" title="LitFat" width={90} cellOptions={{ format: '0.000' }} />
+          <ExcelExportColumn field="diffLitSnf" title="LitSnf" width={90} cellOptions={{ format: '0.000' }} />
         </ExcelExportColumn>
 
         <ExcelExportColumn title="Gain/Loss">
-          <ExcelExportColumn field="fatP" title="Fat%" width={90} />
-          <ExcelExportColumn field="snfP" title="Snf%" width={90} />
+          <ExcelExportColumn field="fatP" title="Fat%" width={90} cellOptions={{ format: '0.0' }} />
+          <ExcelExportColumn field="snfP" title="Snf%" width={90} cellOptions={{ format: '0.0' }} />
         </ExcelExportColumn>
       </ExcelExport>
 
@@ -860,7 +860,7 @@ headerClassName="text-center fw-bold"
                           title="Litre"
                           width="100px"
                           headerClassName="text-center fw-bold"
-                          format="{0:n1}"
+                          format="{0:0.0}"
                           cells={{
                             footerCell: () => (
                               <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
@@ -874,11 +874,11 @@ headerClassName="text-center fw-bold"
                           title="Fat"
                           width="90px"
                           headerClassName="text-center fw-bold"
-                          format="{0:n3}"
+                          format="{0:0.0}"
                           cells={{
                             footerCell: () => (
                               <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                                {groupTotals.invFat.toFixed(3)}
+                                {groupTotals.invFat.toFixed(1)}
                               </td>
                             ),
                           }}
@@ -888,11 +888,11 @@ headerClassName="text-center fw-bold"
                           title="Snf"
                           width="90px"
                           headerClassName="text-center fw-bold"
-                          format="{0:n3}"
+                          format="{0:0.0}"
                           cells={{
                             footerCell: () => (
                               <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                                {groupTotals.invSnf.toFixed(3)}
+                                {groupTotals.invSnf.toFixed(1)}
                               </td>
                             ),
                           }}
@@ -902,11 +902,11 @@ headerClassName="text-center fw-bold"
                           title="LitFat"
                           width="100px"
                           headerClassName="text-center fw-bold"
-                          format="{0:n1}"
+                          format="{0:0.000}"
                           cells={{
                             footerCell: () => (
                               <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                                {groupTotals.invLitFat.toFixed(1)}
+                                {groupTotals.invLitFat.toFixed(3)}
                               </td>
                             ),
                           }}
@@ -916,11 +916,11 @@ headerClassName="text-center fw-bold"
                           title="LitSnf"
                           width="100px"
                           headerClassName="text-center fw-bold"
-                          format="{0:n1}"
+                          format="{0:0.000}"
                           cells={{
                             footerCell: () => (
                               <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                                {groupTotals.invLitSnf.toFixed(1)}
+                                {groupTotals.invLitSnf.toFixed(3)}
                               </td>
                             ),
                           }}
@@ -930,7 +930,7 @@ headerClassName="text-center fw-bold"
                           title="Litre"
                           width="100px"
                           headerClassName="text-center fw-bold"
-                          format="{0:n1}"
+                          format="{0:0.0}"
                           cells={{
                             footerCell: () => (
                               <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
@@ -944,11 +944,11 @@ headerClassName="text-center fw-bold"
                           title="Fat"
                           width="90px"
                           headerClassName="text-center fw-bold"
-                          format="{0:n3}"
+                          format="{0:0.0}"
                           cells={{
                             footerCell: () => (
                               <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                                {groupTotals.ackFat.toFixed(3)}
+                                {groupTotals.ackFat.toFixed(1)}
                               </td>
                             ),
                           }}
@@ -958,11 +958,11 @@ headerClassName="text-center fw-bold"
                           title="Snf"
                           width="90px"
                           headerClassName="text-center fw-bold"
-                          format="{0:n3}"
+                          format="{0:0.0}"
                           cells={{
                             footerCell: () => (
                               <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                                {groupTotals.ackSnf.toFixed(3)}
+                                {groupTotals.ackSnf.toFixed(1)}
                               </td>
                             ),
                           }}
@@ -972,11 +972,11 @@ headerClassName="text-center fw-bold"
                           title="LitFat"
                           width="100px"
                           headerClassName="text-center fw-bold"
-                          format="{0:n1}"
+                          format="{0:0.000}"
                           cells={{
                             footerCell: () => (
                               <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                                {groupTotals.ackLitFat.toFixed(1)}
+                                {groupTotals.ackLitFat.toFixed(3)}
                               </td>
                             ),
                           }}
@@ -986,11 +986,11 @@ headerClassName="text-center fw-bold"
                           title="LitSnf"
                           width="100px"
                           headerClassName="text-center fw-bold"
-                          format="{0:n1}"
+                          format="{0:0.000}"
                           cells={{
                             footerCell: () => (
                               <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                                {groupTotals.ackLitSnf.toFixed(1)}
+                                {groupTotals.ackLitSnf.toFixed(3)}
                               </td>
                             ),
                           }}
@@ -1000,7 +1000,7 @@ headerClassName="text-center fw-bold"
                           title="Litre"
                           width="100px"
                           headerClassName="text-center fw-bold"
-                          format="{0:n1}"
+                          format="{0:0.0}"
                           cells={{
                             footerCell: () => (
                               <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
@@ -1014,11 +1014,11 @@ headerClassName="text-center fw-bold"
                           title="LitFat"
                           width="100px"
                           headerClassName="text-center fw-bold"
-                          format="{0:n1}"
+                          format="{0:0.000}"
                           cells={{
                             footerCell: () => (
                               <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                                {groupTotals.diffLitFat.toFixed(1)}
+                                {groupTotals.diffLitFat.toFixed(3)}
                               </td>
                             ),
                           }}
@@ -1028,11 +1028,11 @@ headerClassName="text-center fw-bold"
                           title="LitSnf"
                           width="100px"
                           headerClassName="text-center fw-bold"
-                          format="{0:n1}"
+                          format="{0:0.000}"
                           cells={{
                             footerCell: () => (
                               <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                                {groupTotals.diffLitSnf.toFixed(1)}
+                                {groupTotals.diffLitSnf.toFixed(3)}
                               </td>
                             ),
                           }}
@@ -1042,11 +1042,11 @@ headerClassName="text-center fw-bold"
                           title="Fat%"
                           width="90px"
                           headerClassName="text-center fw-bold"
-                          format="{0:n3}"
+                          format="{0:0.0}"
                           cells={{
                             footerCell: () => (
                               <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                                {groupTotals.fatP.toFixed(3)}
+                                {groupTotals.fatP.toFixed(1)}
                               </td>
                             ),
                           }}
@@ -1056,11 +1056,11 @@ headerClassName="text-center fw-bold"
                           title="Snf%"
                           width="90px"
                           headerClassName="text-center fw-bold"
-                          format="{0:n3}"
+                          format="{0:0.0}"
                           cells={{
                             footerCell: () => (
                               <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                                {groupTotals.snfP.toFixed(3)}
+                                {groupTotals.snfP.toFixed(1)}
                               </td>
                             ),
                           }}

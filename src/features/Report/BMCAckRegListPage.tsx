@@ -113,19 +113,19 @@ const calculateRow = (item: BMCAckRegDiff): BMCAckRegListGridRow => {
     fSnf: Number(Number(item.afSnf ?? 0).toFixed(1)),
     fLitFat: Number(Number(item.afLitFat ?? 0).toFixed(3)),
     fLitSnf: Number(Number(item.afLitSnf ?? 0).toFixed(3)),
-    fMbrt: Number(Number(item.fMbrt ?? 0).toFixed(2)),
+    fMbrt: Number(item.afLitre ?? 0) > 0 ? Number(Number(item.fMbrt ?? 0).toFixed(2)) : 0,
     mLitre: Number(Number(item.amLitre ?? 0).toFixed(1)),
     mFat: Number(Number(item.amFat ?? 0).toFixed(1)),
     mSnf: Number(Number(item.amSnf ?? 0).toFixed(1)),
     mLitFat: Number(Number(item.amLitFat ?? 0).toFixed(3)),
     mLitSnf: Number(Number(item.amLitSnf ?? 0).toFixed(3)),
-    mMbrt: Number(Number(item.mMbrt ?? 0).toFixed(2)),
+    mMbrt: Number(item.amLitre ?? 0) > 0 ? Number(Number(item.mMbrt ?? 0).toFixed(2)) : 0,
     rLitre: Number(Number(item.arLitre ?? 0).toFixed(1)),
     rFat: Number(Number(item.arFat ?? 0).toFixed(1)),
     rSnf: Number(Number(item.arSnf ?? 0).toFixed(1)),
     rLitFat: Number(Number(item.arLitFat ?? 0).toFixed(3)),
     rLitSnf: Number(Number(item.arLitSnf ?? 0).toFixed(3)),
-    rMbrt: Number(Number(item.rMbrt ?? 0).toFixed(2)),
+    rMbrt: Number(item.arLitre ?? 0) > 0 ? Number(Number(item.rMbrt ?? 0).toFixed(2)) : 0,
   }
 }
 const calculateExportRow = (item: BMCAckRegDiff): BMCAckRegListExportRow => {
@@ -141,15 +141,15 @@ const calculateExportRow = (item: BMCAckRegDiff): BMCAckRegListExportRow => {
     fLitre: Number(item.afLitre ?? 0),
     fFat: Number(item.afFat ?? 0),
     fSnf: Number(item.afSnf ?? 0),
-    fMbrt: Number(item.fMbrt ?? 0),
+    fMbrt: Number(item.afLitre ?? 0) > 0 ? Number(item.fMbrt ?? 0) : 0,
     mLitre: Number(item.amLitre ?? 0),
     mFat: Number(item.amFat ?? 0),
     mSnf: Number(item.amSnf ?? 0),
-    mMbrt: Number(item.mMbrt ?? 0),
+    mMbrt: Number(item.amLitre ?? 0) > 0 ? Number(item.mMbrt ?? 0) : 0,
     rLitre: Number(item.arLitre ?? 0),
     rFat: Number(item.arFat ?? 0),
     rSnf: Number(item.arSnf ?? 0),
-    rMbrt: Number(item.rMbrt ?? 0),
+    rMbrt: Number(item.arLitre ?? 0) > 0 ? Number(item.rMbrt ?? 0) : 0,
   }
 }
 

@@ -62,6 +62,9 @@ const formatDate = (date: Date | null): string => {
 
 const DESPATCH_SPECIFIC_GRAVITY = 1.0275
 
+// MVC computes Fat/Snf KG from the 1-decimal percentages shown in the grid
+const round1 = (value: number): number => Number(value.toFixed(1))
+
 const calculateRow = (
   item: InvoiceAndAckList,
   serialNo: number
@@ -93,18 +96,18 @@ const calculateRow = (
   const invQtyLtr = Math.round(fLitre + rLitre + mLitre)
   const invQtyKg = Math.round(invQtyLtr * DESPATCH_SPECIFIC_GRAVITY)
   const invLitFat = fLitFat + rLitFat + mLitFat
-  const invFatP = safePercent(invLitFat, invQtyLtr)
+  const invFatP = round1(safePercent(invLitFat, invQtyLtr))
   const invLitSnf = fLitSnf + rLitSnf + mLitSnf
-  const invSnfP = safePercent(invLitSnf, invQtyLtr)
+  const invSnfP = round1(safePercent(invLitSnf, invQtyLtr))
   const invFatKg = (invQtyKg * invFatP) / 100
   const invSnfKg = (invQtyKg * invSnfP) / 100
   const invTs = invFatKg + invSnfKg
   const actQtyLtr = Math.round(afLitre + arLitre + amLitre)
   const actQtyKg = Math.round(actQtyLtr * aGravity)
   const actLitFat = afLitFat + arLitFat + amLitFat
-  const actFatP = safePercent(actLitFat, actQtyLtr)
+  const actFatP = round1(safePercent(actLitFat, actQtyLtr))
   const actLitSnf = afLitSnf + arLitSnf + amLitSnf
-  const actSnfP = safePercent(actLitSnf, actQtyLtr)
+  const actSnfP = round1(safePercent(actLitSnf, actQtyLtr))
   const actFatKg = (actQtyKg * actFatP) / 100
   const actSnfKg = (actQtyKg * actSnfP) / 100
   const actTs = actFatKg + actSnfKg
@@ -722,9 +725,9 @@ export function InvoiceAndAckListPage() {
           />
 
           <GridColumn field="destination" title="Destination" width="120px"  headerClassName="text-center fw-bold" />
-          <GridColumn field="fMbrt" title="FMbrt" width="80px"  headerClassName="text-center fw-bold"/>
-          <GridColumn field="mMbrt" title="MMbrt" width="80px"  headerClassName="text-center fw-bold"/>
-          <GridColumn field="rMbrt" title="RMbrt" width="80px"  headerClassName="text-center fw-bold"/>
+          <GridColumn field="fMbrt" title="FMbrt" width="80px" format="{0:n2}"  headerClassName="text-center fw-bold"/>
+          <GridColumn field="mMbrt" title="MMbrt" width="80px" format="{0:n2}"  headerClassName="text-center fw-bold"/>
+          <GridColumn field="rMbrt" title="RMbrt" width="80px" format="{0:n2}"  headerClassName="text-center fw-bold"/>
         </Grid>
 
       {/* Excel export — explicit columns matching the export row shape */}
@@ -760,9 +763,9 @@ export function InvoiceAndAckListPage() {
         </ExcelExportColumn>
         <ExcelExportColumn field="diffLtr" title="Variation in LTR" width={110} />
         <ExcelExportColumn field="destination" title="Destination" width={120} />
-        <ExcelExportColumn field="fMbrt" title="FMbrt" width={80} />
-        <ExcelExportColumn field="mMbrt" title="MMbrt" width={80} />
-        <ExcelExportColumn field="rMbrt" title="RMbrt" width={80} />
+        <ExcelExportColumn field="fMbrt" title="FMbrt" width={80} cellOptions={{ format: "0.00" }} />
+        <ExcelExportColumn field="mMbrt" title="MMbrt" width={80} cellOptions={{ format: "0.00" }} />
+        <ExcelExportColumn field="rMbrt" title="RMbrt" width={80} cellOptions={{ format: "0.00" }} />
       </ExcelExport>
     </div>
   )
