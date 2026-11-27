@@ -211,6 +211,20 @@ export function CheckAckListPage() {
     })
   }, [gridData])
 
+  // Matches the MVC footer (CheckAckList.cshtml footerCalculation, tblftGrvty):
+  // adds the raw gravity values and rounds the running total to 2 decimals at
+  // every step.
+  const gravityFooterTotal = useMemo(() => {
+    const values = (result ?? []).map((item) => Number(item.gravity ?? 0))
+    if (values.length === 0) {
+      return 0
+    }
+
+    return values
+      .slice(1)
+      .reduce((sum, value) => Number((sum + value).toFixed(2)), values[0])
+  }, [result])
+
   const totals = useMemo(() => {
     return gridData.reduce(
       (total, row) => {
@@ -673,7 +687,7 @@ export function CheckAckListPage() {
               cells={{
                 footerCell: () => (
                   <td style={{ fontWeight: 'bold', textAlign: 'right', whiteSpace: 'nowrap', textOverflow: 'clip' }}>
-                    {totals.gravity.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })}
+                    {gravityFooterTotal.toFixed(2)}
                   </td>
                 ),
               }}
@@ -682,7 +696,7 @@ export function CheckAckListPage() {
             <GridColumn
               field="kg"
               title="KG"
-              width="90px"
+              width="130px"
                headerClassName="text-center fw-bold"
               format="{0:n1}"
               cells={{

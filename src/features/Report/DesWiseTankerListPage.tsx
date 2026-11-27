@@ -67,26 +67,25 @@ const calculateRow = (
   item: DesWiseTankerList,
   serialNo: number
 ): DesWiseTankerGridRow => {
-  const afLitre = Number(item.afLitre ?? 0)
-  const arLitre = Number(item.arLitre ?? 0)
-  const amLitre = Number(item.amLitre ?? 0)
-  const afLitFat = Number(item.afLitFat ?? 0)
-  const arLitFat = Number(item.arLitFat ?? 0)
-  const amLitFat = Number(item.amLitFat ?? 0)
-  const afLitSnf = Number(item.afLitSnf ?? 0)
-  const arLitSnf = Number(item.arLitSnf ?? 0)
-  const amLitSnf = Number(item.amLitSnf ?? 0)
+  // Same rules as the MVC DesWiseTankerList (ReportService.GetDesWiseTankerList and
+  // the DesWiseTankerList view):
+  // - Litres = AF litre + AR litre, rounded to 1 decimal
+  // - Fat % / Snf % = (AF + AR LitFat or LitSnf) / Litres * 100, rounded to 1 decimal
+  // - Kg base = Litres * Gravity; Kg.Fat = Kg base * Fat % / 100 (same for Snf and Ts)
   const gravity = Number(item.gravity ?? 0)
   const kg = Number(item.kg ?? 0)
-  const sumLitres = afLitre + arLitre + amLitre
-  const litFat = afLitFat + arLitFat + amLitFat
-  const litSnf = afLitSnf + arLitSnf + amLitSnf
-  const fat = safePercent(litFat, sumLitres)
-  const snf = safePercent(litSnf, sumLitres)
-  // MVC reports litres = kg / gravity (the tanker quantity); the af/ar/am litre
-  // sum can be partial, so only use it when kg or gravity is missing.
-  const litres = kg > 0 && gravity > 0 ? kg / gravity : sumLitres
-  const kgLtrs = kg > 0 ? kg : litres * gravity
+  const litres = Number(
+    (Number(item.afLitre ?? 0) + Number(item.arLitre ?? 0)).toFixed(1)
+  )
+  const litFat = Number(
+    (Number(item.afLitFat ?? 0) + Number(item.arLitFat ?? 0)).toFixed(3)
+  )
+  const litSnf = Number(
+    (Number(item.afLitSnf ?? 0) + Number(item.arLitSnf ?? 0)).toFixed(3)
+  )
+  const fat = Number(safePercent(litFat, litres).toFixed(1))
+  const snf = Number(safePercent(litSnf, litres).toFixed(1))
+  const kgLtrs = litres * gravity
   const kgFat = (kgLtrs * fat) / 100
   const kgSnf = (kgLtrs * snf) / 100
   const kgTs = kgFat + kgSnf
@@ -106,41 +105,7 @@ const calculateRow = (
 const calculateExportRow = (
   item: DesWiseTankerList,
   serialNo: number
-): DesWiseTankerGridRow => {
-  const afLitre = Number(item.afLitre ?? 0)
-  const arLitre = Number(item.arLitre ?? 0)
-  const amLitre = Number(item.amLitre ?? 0)
-  const afFat = Number(item.afFat ?? 0)
-  const arFat = Number(item.arFat ?? 0)
-  const amFat = Number(item.amFat ?? 0)
-  const afSnf = Number(item.afSnf ?? 0)
-  const arSnf = Number(item.arSnf ?? 0)
-  const amSnf = Number(item.amSnf ?? 0)
-  const gravity = Number(item.gravity ?? 0)
-  const kg = Number(item.kg ?? 0)
-  const sumLitres = afLitre + arLitre + amLitre
-  const rawFat = afFat + arFat + amFat
-  const rawSnf = afSnf + arSnf + amSnf
-  const fat = rawFat < 5 ? rawFat : rawFat / 2
-  const snf = rawSnf < 10 ? rawSnf : rawSnf / 2
-  const litres = kg > 0 && gravity > 0 ? kg / gravity : sumLitres
-  const kgLtrs = kg > 0 ? kg : Number((litres * gravity).toFixed(1))
-  const kgFat = (kgLtrs * fat) / 100
-  const kgSnf = (kgLtrs * snf) / 100
-  const kgTs = kgFat + kgSnf
-
-  return {
-    serialNo,
-    bmc: `${item.bmcCode ?? ''}-${item.bmcName ?? ''}`,
-    tankerNo: item.tankerNo ?? '',
-    invNo: item.invoiceNo ?? '',
-    litres: Number(litres.toFixed(1)),
-    kg: Number(kg.toFixed(1)),
-    kgFat: Number(kgFat.toFixed(1)),
-    kgSnf: Number(kgSnf.toFixed(1)),
-    kgTs: Number(kgTs.toFixed(1)),
-  }
-}
+): DesWiseTankerGridRow => calculateRow(item, serialNo)
 export function DesWiseTankerListPage() {
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date())
 

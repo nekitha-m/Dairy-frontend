@@ -61,8 +61,8 @@ const PDF_METRIC_COLS = [
   { key: 'Litre', title: 'Litre', width: 80, decimals: 1 },
   { key: 'Fat', title: 'Fat', width: 60, decimals: 1 },
   { key: 'Snf', title: 'Snf', width: 60, decimals: 1 },
-  { key: 'LitFat', title: 'LitFat', width: 84, decimals: 3 },
-  { key: 'LitSnf', title: 'LitSnf', width: 84, decimals: 3 },
+  { key: 'LitFat', title: 'LitFat', width: 84, decimals: 1 },
+  { key: 'LitSnf', title: 'LitSnf', width: 84, decimals: 1 },
   { key: 'Mbrt', title: 'MBRT', width: 80, decimals: 2 },
 ]
 const PDF_LEAD_WIDTH = PDF_LEAD_COLS.reduce((a, b) => a + b, 0)
@@ -111,20 +111,20 @@ const calculateRow = (item: BMCAckRegDiff): BMCAckRegListGridRow => {
     fLitre: Number(Number(item.afLitre ?? 0).toFixed(1)),
     fFat: Number(Number(item.afFat ?? 0).toFixed(1)),
     fSnf: Number(Number(item.afSnf ?? 0).toFixed(1)),
-    fLitFat: Number(Number(item.afLitFat ?? 0).toFixed(3)),
-    fLitSnf: Number(Number(item.afLitSnf ?? 0).toFixed(3)),
+    fLitFat: Number(Number(item.afLitFat ?? 0).toFixed(1)),
+    fLitSnf: Number(Number(item.afLitSnf ?? 0).toFixed(1)),
     fMbrt: Number(item.afLitre ?? 0) > 0 ? Number(Number(item.fMbrt ?? 0).toFixed(2)) : 0,
     mLitre: Number(Number(item.amLitre ?? 0).toFixed(1)),
     mFat: Number(Number(item.amFat ?? 0).toFixed(1)),
     mSnf: Number(Number(item.amSnf ?? 0).toFixed(1)),
-    mLitFat: Number(Number(item.amLitFat ?? 0).toFixed(3)),
-    mLitSnf: Number(Number(item.amLitSnf ?? 0).toFixed(3)),
+    mLitFat: Number(Number(item.amLitFat ?? 0).toFixed(1)),
+    mLitSnf: Number(Number(item.amLitSnf ?? 0).toFixed(1)),
     mMbrt: Number(item.amLitre ?? 0) > 0 ? Number(Number(item.mMbrt ?? 0).toFixed(2)) : 0,
     rLitre: Number(Number(item.arLitre ?? 0).toFixed(1)),
     rFat: Number(Number(item.arFat ?? 0).toFixed(1)),
     rSnf: Number(Number(item.arSnf ?? 0).toFixed(1)),
-    rLitFat: Number(Number(item.arLitFat ?? 0).toFixed(3)),
-    rLitSnf: Number(Number(item.arLitSnf ?? 0).toFixed(3)),
+    rLitFat: Number(Number(item.arLitFat ?? 0).toFixed(1)),
+    rLitSnf: Number(Number(item.arLitSnf ?? 0).toFixed(1)),
     rMbrt: Number(item.arLitre ?? 0) > 0 ? Number(Number(item.rMbrt ?? 0).toFixed(2)) : 0,
   }
 }
@@ -262,6 +262,20 @@ export function BMCAckRegListPage() {
       }
     )
   }, [gridData])
+
+  // Matches the MVC footer (BMCAckRegList.cshtml footerCalculation): each row's
+  // LitSnf is taken at 3 decimals, then the running total is rounded to 1 decimal
+  // at every step. Uses the raw values, not the 1-decimal display rows.
+  const frontLitSnfFooterTotal = useMemo(() => {
+    const cells = (result ?? []).map((item) => Number(Number(item.afLitSnf ?? 0).toFixed(3)))
+    if (cells.length === 0) {
+      return 0
+    }
+
+    return cells
+      .slice(1)
+      .reduce((sum, value) => Number((sum + value).toFixed(1)), cells[0])
+  }, [result])
 
   const handleGenerate = () => {
     if (!selectedFromDate || !selectedToDate) {
@@ -566,11 +580,11 @@ export function BMCAckRegListPage() {
             title="LitFat"
             width="120px"
              headerClassName="text-center fw-bold"
-            format="{0:n3}"
+            format="{0:n1}"
             cells={{
               footerCell: () => (
                 <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                  {totals.fLitFat.toFixed(3)}
+                  {totals.fLitFat.toFixed(1)}
                 </td>
               ),
             }}
@@ -580,11 +594,11 @@ export function BMCAckRegListPage() {
             title="LitSnf"
             width="120px"
              headerClassName="text-center fw-bold"
-            format="{0:n3}"
+            format="{0:n1}"
             cells={{
               footerCell: () => (
                 <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                  {totals.fLitSnf.toFixed(3)}
+                  {frontLitSnfFooterTotal.toFixed(1)}
                 </td>
               ),
             }}
@@ -652,11 +666,11 @@ export function BMCAckRegListPage() {
             title="LitFat"
             width="120px"
              headerClassName="text-center fw-bold"
-            format="{0:n3}"
+            format="{0:n1}"
             cells={{
               footerCell: () => (
                 <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                  {totals.mLitFat.toFixed(3)}
+                  {totals.mLitFat.toFixed(1)}
                 </td>
               ),
             }}
@@ -666,11 +680,11 @@ export function BMCAckRegListPage() {
             title="LitSnf"
             width="120px"
              headerClassName="text-center fw-bold"
-            format="{0:n3}"
+            format="{0:n1}"
             cells={{
               footerCell: () => (
                 <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                  {totals.mLitSnf.toFixed(3)}
+                  {totals.mLitSnf.toFixed(1)}
                 </td>
               ),
             }}
@@ -740,11 +754,11 @@ export function BMCAckRegListPage() {
             title="LitFat"
             width="120px"
              headerClassName="text-center fw-bold"
-            format="{0:n3}"
+            format="{0:n1}"
             cells={{
               footerCell: () => (
                 <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                  {totals.rLitFat.toFixed(3)}
+                  {totals.rLitFat.toFixed(1)}
                 </td>
               ),
             }}
@@ -754,11 +768,11 @@ export function BMCAckRegListPage() {
             title="LitSnf"
             width="120px"
              headerClassName="text-center fw-bold"
-            format="{0:n3}"
+            format="{0:n1}"
             cells={{
               footerCell: () => (
                 <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                  {totals.rLitSnf.toFixed(3)}
+                  {totals.rLitSnf.toFixed(1)}
                 </td>
               ),
             }}

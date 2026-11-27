@@ -201,6 +201,22 @@ export function InvoiceAndAckListPage() {
 
   const pagedResult = process(gridData, dataState)
 
+  // Matches the MVC footer (InvoiceAndAckList.cshtml footerCalculation) for the
+  // Acknowledgement Fat(KG), Snf(KG) and Ts columns: the row values (2 decimals)
+  // are added one by one and the running total is rounded to 1 decimal at every step.
+  const stepRoundedTotal = (values: number[], decimals: number): number => {
+    if (values.length === 0) {
+      return 0
+    }
+
+    return values
+      .slice(1)
+      .reduce((sum, value) => Number((sum + value).toFixed(decimals)), values[0])
+  }
+  const actFatKgFooterTotal = stepRoundedTotal(gridData.map((row) => row.actFatKg), 1)
+  const actSnfKgFooterTotal = stepRoundedTotal(gridData.map((row) => row.actSnfKg), 1)
+  const actTsFooterTotal = stepRoundedTotal(gridData.map((row) => row.actTs), 1)
+
   const totals = useMemo(() => {
     return gridData.reduce(
       (total, row) => {
@@ -539,7 +555,7 @@ export function InvoiceAndAckListPage() {
             <GridColumn
               field="dGravity"
               title="Sp.Gravity"
-              width="110px"
+              width="120px"
                headerClassName="text-center fw-bold"
               format="{0:n4}"
               cells={{
@@ -553,7 +569,7 @@ export function InvoiceAndAckListPage() {
             <GridColumn
               field="invFatKg"
               title="Fat(KG)"
-              width="90px"
+              width="120px"
                headerClassName="text-center fw-bold"
               format="{0:n3}"
               cells={{
@@ -567,7 +583,7 @@ export function InvoiceAndAckListPage() {
             <GridColumn
               field="invSnfKg"
               title="Snf(KG)"
-              width="90px"
+              width="120px"
                headerClassName="text-center fw-bold"
               format="{0:n3}"
               cells={{
@@ -581,7 +597,7 @@ export function InvoiceAndAckListPage() {
             <GridColumn
               field="invTs"
               title="Ts"
-              width="90px"
+              width="120px"
                headerClassName="text-center fw-bold"
               format="{0:n3}"
               cells={{
@@ -654,7 +670,7 @@ export function InvoiceAndAckListPage() {
             <GridColumn
               field="aGravity"
               title="Sp.Gravity"
-              width="120px"
+              width="130px"
               headerClassName="text-center fw-bold"
               format="{0:n4}"
               cells={{
@@ -668,13 +684,13 @@ export function InvoiceAndAckListPage() {
             <GridColumn
               field="actFatKg"
               title="Fat(KG)"
-              width="90px"
+              width="120px"
               headerClassName="text-center fw-bold"
               format="{0:n2}"
               cells={{
                 footerCell: () => (
                   <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                    {totals.actFatKg.toFixed(2)}
+                    {actFatKgFooterTotal.toFixed(1)}
                   </td>
                 ),
               }}
@@ -682,13 +698,13 @@ export function InvoiceAndAckListPage() {
             <GridColumn
               field="actSnfKg"
               title="Snf(KG)"
-              width="90px"
+              width="120px"
               headerClassName="text-center fw-bold"
               format="{0:n2}"
               cells={{
                 footerCell: () => (
                   <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                    {totals.actSnfKg.toFixed(2)}
+                    {actSnfKgFooterTotal.toFixed(1)}
                   </td>
                 ),
               }}
@@ -696,13 +712,13 @@ export function InvoiceAndAckListPage() {
             <GridColumn
               field="actTs"
               title="Ts"
-              width="90px"
+              width="120px"
               headerClassName="text-center fw-bold"
               format="{0:n2}"
               cells={{
                 footerCell: () => (
                   <td style={{ fontWeight: 'bold', textAlign: 'right' }}>
-                    {totals.actTs.toFixed(2)}
+                    {actTsFooterTotal.toFixed(1)}
                   </td>
                 ),
               }}
