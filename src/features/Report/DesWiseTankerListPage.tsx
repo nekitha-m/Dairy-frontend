@@ -68,20 +68,20 @@ const calculateRow = (
   serialNo: number
 ): DesWiseTankerGridRow => {
   // Same rules as the MVC DesWiseTankerList (ReportService.GetDesWiseTankerList and
-  // the DesWiseTankerList view):
-  // - Litres = AF litre + AR litre, rounded to 1 decimal
-  // - Fat % / Snf % = (AF + AR LitFat or LitSnf) / Litres * 100, rounded to 1 decimal
+  // the DesWiseTankerList view), with the middle shift included:
+  // - Litres = AF + AM + AR litre, rounded to 1 decimal
+  // - Fat % / Snf % = (AF + AM + AR LitFat or LitSnf) / Litres * 100, rounded to 1 decimal
   // - Kg base = Litres * Gravity; Kg.Fat = Kg base * Fat % / 100 (same for Snf and Ts)
   const gravity = Number(item.gravity ?? 0)
   const kg = Number(item.kg ?? 0)
   const litres = Number(
-    (Number(item.afLitre ?? 0) + Number(item.arLitre ?? 0)).toFixed(1)
+    (Number(item.afLitre ?? 0) + Number(item.amLitre ?? 0) + Number(item.arLitre ?? 0)).toFixed(1)
   )
   const litFat = Number(
-    (Number(item.afLitFat ?? 0) + Number(item.arLitFat ?? 0)).toFixed(3)
+    (Number(item.afLitFat ?? 0) + Number(item.amLitFat ?? 0) + Number(item.arLitFat ?? 0)).toFixed(3)
   )
   const litSnf = Number(
-    (Number(item.afLitSnf ?? 0) + Number(item.arLitSnf ?? 0)).toFixed(3)
+    (Number(item.afLitSnf ?? 0) + Number(item.amLitSnf ?? 0) + Number(item.arLitSnf ?? 0)).toFixed(3)
   )
   const fat = Number(safePercent(litFat, litres).toFixed(1))
   const snf = Number(safePercent(litSnf, litres).toFixed(1))

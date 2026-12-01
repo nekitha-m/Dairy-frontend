@@ -64,11 +64,13 @@ const calculateRow = (
   serialNo: number
 ): BMCWiseInvAckLtrGridRow => {
   const fLitre = Number(item.fLitre ?? 0)
+  const mLitre = Number(item.mLitre ?? 0)
   const rLitre = Number(item.rLitre ?? 0)
   const afLitre = Number(item.afLitre ?? 0)
+  const amLitre = Number(item.amLitre ?? 0)
   const arLitre = Number(item.arLitre ?? 0)
-  const invLitre = fLitre + rLitre
-  const totalAckLitre = afLitre + arLitre
+  const invLitre = fLitre + mLitre + rLitre
+  const totalAckLitre = afLitre + amLitre + arLitre
   const diffLitre = totalAckLitre - invLitre
 
   return {
