@@ -1,10 +1,8 @@
 /*  7. Honorarium List */
-import { PdfPageHeader, PDF_HEADER_MARGIN } from '../../components/common/PdfPageHeader'
-import type { CSSProperties } from 'react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Grid, GridColumn, GridDataStateChangeEvent } from '@progress/kendo-react-grid'
 import { process, State } from '@progress/kendo-data-query'
-import { PDFExport } from '@progress/kendo-react-pdf'
+import jsPDF from 'jspdf'
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { DropDownList } from '@progress/kendo-react-dropdowns'
@@ -67,20 +65,249 @@ const getQualityRangeTitle = (type: string): string => {
   }
 }
 
-const pdfThStyle: CSSProperties = {
-  border: '1px solid #000',
-  padding: '3px 5px',
-  fontSize: '11px',
-  fontWeight: 'bold',
-  background: '#f0f0f0', 
-}
+// PDF export: same layout as the MVC HonorariumList (jsPDF). One page per BMC:
+// title, quality-range tables with totals, grand total, then the 4 certification points.
+const PDF_ROW_HEIGHT = 7
+const PDF_BOTTOM_LIMIT = 272
+const PDF_PAGE_NUMBER_Y = 290
 
-const pdfTdStyle: CSSProperties = {
-  border: '1px solid #000',
-  padding: '3px 5px',
-  fontSize: '11px',
-}
+type PdfCell = { text: string; x: number; align: 'left' | 'right' }
 
+const buildHonorariumPdf = (rows: HonorariumGridRow[], fromText: string, toText: string): jsPDF => {
+  const doc = new jsPDF('p', 'mm', 'a4')
+
+  const pageW = 210
+  const marginL = 10
+  const marginR = 10
+  const tableW = pageW - marginL - marginR
+
+  const col = {
+    sno: marginL,
+    fatsnf: marginL + 12,
+    litres: marginL + 110,
+    ts: marginL + 128,
+    rate: marginL + 143,
+    amount: marginL + 158,
+    end: pageW - marginR,
+  }
+  const dividers = [col.fatsnf, col.litres, col.ts, col.rate, col.amount, col.end - 17]
+
+  let y = 10
+  let pageNum = 1
+
+  const setFont = (bold: boolean, size: number) => {
+    doc.setFont('helvetica', bold ? 'bold' : 'normal')
+    doc.setFontSize(size)
+  }
+
+  const addPageNumber = () => {
+    setFont(false, 8)
+    doc.text(`Page: ${pageNum}`, pageW - marginR, PDF_PAGE_NUMBER_Y, { align: 'right' })
+  }
+
+  const newPage = () => {
+    addPageNumber()
+    doc.addPage()
+    pageNum++
+    y = 10
+  }
+
+  const checkPage = (needed = PDF_ROW_HEIGHT) => {
+    if (y + needed > PDF_BOTTOM_LIMIT) {
+      newPage()
+    }
+  }
+
+  const drawRow = (cells: PdfCell[], isBold: boolean, fillGray: boolean) => {
+    if (fillGray) {
+      doc.setFillColor(230, 230, 230)
+      doc.rect(marginL, y - 5.5, tableW, PDF_ROW_HEIGHT, 'F')
+    }
+    doc.setDrawColor(0)
+    doc.setLineWidth(0.2)
+    doc.rect(marginL, y - 5.5, tableW, PDF_ROW_HEIGHT)
+    dividers.forEach((xd) => doc.line(xd, y - 5.5, xd, y - 5.5 + PDF_ROW_HEIGHT))
+    setFont(isBold, 9)
+    cells.forEach((cell) => {
+      if (cell.align === 'right') {
+        doc.text(cell.text, cell.x - 1, y, { align: 'right' })
+      } else {
+        doc.text(cell.text, cell.x + 1, y)
+      }
+    })
+    y += PDF_ROW_HEIGHT
+  }
+
+  const drawTableHeader = () => {
+    drawRow(
+      [
+        { text: 'S.No', x: col.sno, align: 'left' },
+        { text: 'Fat & Snf', x: col.fatsnf, align: 'left' },
+        { text: 'Litres', x: col.litres, align: 'right' },
+        { text: 'TS %', x: col.ts, align: 'right' },
+        { text: 'Rate', x: col.rate, align: 'right' },
+        { text: 'Amount', x: col.amount, align: 'right' },
+        { text: 'Mbrt', x: col.end, align: 'right' },
+      ],
+      true,
+      true
+    )
+  }
+
+  const drawPageHeader = (bmcName: string) => {
+    setFont(true, 12)
+    doc.text('THE TIRUPUR DISTRICT CO-OP MILK PRODUCERS UNION LTD', pageW / 2, y, { align: 'center' })
+    y += 6
+    setFont(false, 9)
+    doc.text(`HONORARIUM FOR THE PERIOD ${fromText}  --  ${toText}`, marginL, y)
+    y += 5
+    doc.text(`BMC NAME : ${bmcName}`, marginL, y)
+    y += 7
+  }
+
+  const drawSignBlock = (leftLabel: string, rightLabel: string) => {
+    checkPage(18)
+    setFont(true, 9)
+    doc.text(leftLabel, marginL + 5, y)
+    doc.text(rightLabel, marginL + 90, y)
+    y += 10
+    doc.setLineWidth(0.3)
+    doc.line(marginL + 5, y, marginL + 75, y)
+    doc.line(marginL + 90, y, pageW - marginR - 5, y)
+    y += 8
+  }
+
+  const drawFooter = () => {
+    y += 10
+    checkPage(90)
+
+    setFont(false, 9)
+    doc.text('1.Certified that total Quantity received  mentioned above for the period', marginL, y)
+    y += 3
+    doc.text(`from ${fromText}  to  ${toText} is verified and correct.`, marginL, y)
+    y += 5
+    drawSignBlock('AGM (Dairy)', 'DGM (Production)')
+
+    setFont(false, 9)
+    doc.text('2.Certified that  Fat%,SNF% and MBRT of milk received for the period', marginL, y)
+    y += 3
+    doc.text(`from ${fromText}  to  ${toText} is verified and correct.`, marginL, y)
+    y += 5
+    drawSignBlock('MANAGER (QC)', 'AGM (QC)')
+
+    setFont(false, 9)
+    doc.text('3.Certified that necessary entries were made in the BMC Honorarium Register', marginL, y)
+    y += 3
+    doc.text('at Page No.__________  maintained at P&I section.', marginL, y)
+    y += 5
+    drawSignBlock('AGM (P&I)', 'DGM (P&I)')
+
+    setFont(false, 9)
+    doc.text('4.Certified that Honorarium Rs.182 settled as  per commissioner order', marginL, y)
+    y += 3
+    doc.text(`Ref: R.C.No.6641/V2/2018 Dt.14.03.2024 for the period  from ${fromText}  to  ${toText}.`, marginL, y)
+    y += 5
+    drawSignBlock('MANAGER (ACCTS)', 'DGM (FINANCE)')
+  }
+
+  // Group rows: BMC (in data order) -> quality type (ascending)
+  const bmcGroups = new Map<string, Map<string, HonorariumGridRow[]>>()
+  rows.forEach((row) => {
+    const bmc = row.bmc || '-'
+    if (!bmcGroups.has(bmc)) {
+      bmcGroups.set(bmc, new Map())
+    }
+    const types = bmcGroups.get(bmc)!
+    const type = row.type || '-'
+    if (!types.has(type)) {
+      types.set(type, [])
+    }
+    types.get(type)!.push(row)
+  })
+
+  let isFirstBmc = true
+  bmcGroups.forEach((types, bmc) => {
+    if (!isFirstBmc) {
+      newPage()
+    }
+    isFirstBmc = false
+
+    drawPageHeader(bmc)
+
+    let grandLitre = 0
+    let grandAmount = 0
+    const typeKeys = Array.from(types.keys()).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+
+    typeKeys.forEach((type) => {
+      const typeRows = types.get(type)!
+      const totalLitre = typeRows.reduce((sum, row) => sum + row.litre, 0)
+      const totalAmount = typeRows.reduce((sum, row) => sum + row.amount, 0)
+
+      checkPage(PDF_ROW_HEIGHT * 4)
+      y += 3
+      setFont(true, 9)
+      doc.text(getQualityRangeTitle(type) || 'UNKNOWN', marginL, y)
+      y += 8
+
+      drawTableHeader()
+
+      typeRows.forEach((row, index) => {
+        checkPage()
+        drawRow(
+          [
+            { text: String(index + 1), x: col.sno, align: 'left' },
+            { text: row.fatSnf, x: col.fatsnf, align: 'left' },
+            { text: row.litre.toFixed(1), x: col.litres, align: 'right' },
+            { text: row.ts.toFixed(1), x: col.ts, align: 'right' },
+            { text: row.rate.toFixed(2), x: col.rate, align: 'right' },
+            { text: row.amount.toFixed(2), x: col.amount, align: 'right' },
+            { text: String(row.mbrt), x: col.end, align: 'right' },
+          ],
+          false,
+          false
+        )
+      })
+
+      checkPage()
+      drawRow(
+        [
+          { text: 'Total :', x: col.sno, align: 'left' },
+          { text: '', x: col.fatsnf, align: 'left' },
+          { text: totalLitre.toFixed(1), x: col.litres, align: 'right' },
+          { text: '', x: col.ts, align: 'right' },
+          { text: '', x: col.rate, align: 'right' },
+          { text: totalAmount.toFixed(2), x: col.amount, align: 'right' },
+          { text: '', x: col.end, align: 'right' },
+        ],
+        true,
+        true
+      )
+
+      grandLitre += totalLitre
+      grandAmount += totalAmount
+    })
+
+    checkPage()
+    drawRow(
+      [
+        { text: 'Grand Total :', x: col.sno, align: 'left' },
+        { text: '', x: col.fatsnf, align: 'left' },
+        { text: grandLitre.toFixed(1), x: col.litres, align: 'right' },
+        { text: '', x: col.ts, align: 'right' },
+        { text: '', x: col.rate, align: 'right' },
+        { text: grandAmount.toFixed(2), x: col.amount, align: 'right' },
+        { text: '', x: col.end, align: 'right' },
+      ],
+      true,
+      true
+    )
+
+    drawFooter()
+  })
+
+  addPageNumber()
+  return doc
+}
 
 const calculateRow = (item: Honorarium, serialNo: number): HonorariumGridRow => {
   return {
@@ -110,31 +337,6 @@ export function HonorariumListPage() {
     bmcId: number
   } | null>(null)
 
-  const pdfExportRef = useRef<PDFExport>(null)
-
-  const PageTemplate = (props: { pageNum: number; totalPages: number }) => (
-    <div>
-      <PdfPageHeader
-        top={25}
-        title="7. Honorarium List"
-        subtitle={`HONORARIUM FOR THE PERIOD ${formatPdfHeaderDate(selectedFromDate) || '-'}  --  ${formatPdfHeaderDate(selectedToDate) || '-'}`}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          bottom: '10px',
-          right: '15px',
-          width: 'auto',
-          textAlign: 'right',
-          fontSize: '12px',
-          whiteSpace: 'nowrap',
-        }}
-      >
-        Page - {props.pageNum}
-      </div>
-    </div>
-  )
-  const [isPdf, setIsPdf] = useState(false)
   const [showNoDataDialog, setShowNoDataDialog] = useState(false)
   const { data: bmcList = [] } = useGetBmcs()
   const bmcs = useMemo(() => [ALL_BMC, ...bmcList], [bmcList])
@@ -189,69 +391,6 @@ export function HonorariumListPage() {
     )
   }, [gridData])
 
-  const pdfBmcGroups = useMemo(() => {
-    const bmcGroups = new Map<string, HonorariumGridRow[]>()
-
-    gridData.forEach((row) => {
-      const bmc = row.bmc || '-'
-
-      if (!bmcGroups.has(bmc)) {
-        bmcGroups.set(bmc, [])
-      }
-
-      bmcGroups.get(bmc)!.push(row)
-    })
-
-      const sortedBmcs = Array.from(bmcGroups.entries()).sort((a, b) => {
-      const codeA = Number.parseInt(a[0].split('-')[0], 10)
-      const codeB = Number.parseInt(b[0].split('-')[0], 10)
-
-      if (Number.isNaN(codeA) && Number.isNaN(codeB)) {
-        return a[0].localeCompare(b[0])
-      }
-
-      if (Number.isNaN(codeA)) {
-        return 1
-      }
-
-      if (Number.isNaN(codeB)) {
-        return -1
-      }
-
-      return codeA - codeB
-    })
-
-    return sortedBmcs.map(([bmc, rows]) => {
-      const typeGroups = new Map<string, HonorariumGridRow[]>()
-
-      rows.forEach((row) => {
-        const type = row.type || '-'
-
-        if (!typeGroups.has(type)) {
-          typeGroups.set(type, [])
-        }
-
-        typeGroups.get(type)!.push(row)
-      })
-
-      const types = Array.from(typeGroups.entries())
-        .sort((a, b) => a[0].localeCompare(b[0]))
-        .map(([type, typeRows]) => ({
-          key: type,
-          rows: typeRows,
-          totalLitre: typeRows.reduce((sum, row) => sum + row.litre, 0),
-          totalAmount: typeRows.reduce((sum, row) => sum + row.amount, 0),
-        }))
-
-      return {
-        bmc,
-        types,
-        grandLitre: types.reduce((sum, type) => sum + type.totalLitre, 0),
-        grandAmount: types.reduce((sum, type) => sum + type.totalAmount, 0),
-      }
-    })
-  }, [gridData])
-
   const handleGenerate = () => {
     if (!selectedFromDate || !selectedToDate) {
       window.alert('Please Select Date')
@@ -270,15 +409,17 @@ export function HonorariumListPage() {
     })
   }
 
-  const handlePDFExport =() => {
-    if (pdfExportRef.current) {
-      setIsPdf(true)
-
-      setTimeout(() => {
-        pdfExportRef.current?.save()
-        setIsPdf(false)
-      }, 100)
+  const handlePDFExport = () => {
+    if (gridData.length === 0) {
+      return
     }
+
+    const doc = buildHonorariumPdf(
+      gridData,
+      formatPdfHeaderDate(selectedFromDate) || '-',
+      formatPdfHeaderDate(selectedToDate) || '-'
+    )
+    doc.save(`HonorariumList_${committedFilters?.fromDate ?? ''}_${committedFilters?.toDate ?? ''}.pdf`)
   }
 
   return (
@@ -511,151 +652,6 @@ export function HonorariumListPage() {
         <GridColumn field="mbrt" title="Mbrt" width="90px"  headerClassName="text-center fw-bold"/>
       </Grid>
 
-      {gridData.length > 0 && (
-        <div style={{ position: 'absolute', left: '-10000px', top: 0 }}>
-      <PDFExport
-        ref={pdfExportRef}
-        paperSize="A4"
-        landscape={false}
-        margin={{ ...PDF_HEADER_MARGIN, top: '3cm' }}
-        scale={0.9}
-        forcePageBreak=".pdfBmcPageBreak"
-        keepTogether=".pdf-keep-together"
-        pageTemplate={PageTemplate}
-        fileName={`HonorariumList_${committedFilters?.fromDate ?? ''}_${committedFilters?.toDate ?? ''}.pdf`}
-      >
-        {isPdf && (
-          pdfBmcGroups.map((group, index) => (
-           <div
-  key={group.bmc}
-  className={index > 0 ? 'pdfBmcPageBreak' : undefined}
-  style={{ textAlign: 'center' }}
->
-              <div style={{ fontSize: '0.9rem', fontWeight: 'bold', marginTop: '2px', marginBottom: '12px' }}>
-                {`BMC NAME : ${group.bmc}`}
-              </div>
-
-              {group.types.map((type) => (
-                <div key={type.key} className="pdf-keep-together" style={{ marginBottom: '14px' }}>
-                  <div style={{ fontWeight: 'bold', fontSize: '0.85rem', marginBottom: '4px' }}>
-                    {getQualityRangeTitle(type.key)}
-                  </div>
-                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                    <thead>
-                      <tr>
-                        <th style={pdfThStyle}>S.No</th>
-                        <th style={pdfThStyle}>Fat &amp; Snf</th>
-                        <th style={pdfThStyle}>Litres</th>
-                        <th style={pdfThStyle}>TS %</th>
-                        <th style={pdfThStyle}>Rate</th>
-                        <th style={pdfThStyle}>Amount</th>
-                        <th style={pdfThStyle}>Mbrt</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {type.rows.map((row, rowIndex) => (
-                        <tr key={rowIndex}>
-                          <td style={pdfTdStyle}>{rowIndex + 1}</td>
-                          <td style={pdfTdStyle}>{row.fatSnf}</td>
-                          <td style={{ ...pdfTdStyle, textAlign: 'right' }}>{row.litre.toFixed(1)}</td>
-                          <td style={{ ...pdfTdStyle, textAlign: 'right' }}>{row.ts.toFixed(1)}</td>
-                          <td style={{ ...pdfTdStyle, textAlign: 'right' }}>{row.rate.toFixed(2)}</td>
-                          <td style={{ ...pdfTdStyle, textAlign: 'right' }}>{row.amount.toFixed(2)}</td>
-                          <td style={{ ...pdfTdStyle, textAlign: 'right' }}>{row.mbrt}</td>
-                        </tr>
-                      ))}
-                      <tr style={{ fontWeight: 'bold', background: '#e6e6e6' }}>
-                        <td style={pdfTdStyle} colSpan={2}>
-                          Total :
-                        </td>
-                        <td style={{ ...pdfTdStyle, textAlign: 'right' }}>{type.totalLitre.toFixed(1)}</td>
-                        <td style={pdfTdStyle}></td>
-                        <td style={pdfTdStyle}></td>
-                        <td style={{ ...pdfTdStyle, textAlign: 'right' }}>{type.totalAmount.toFixed(2)}</td>
-                        <td style={pdfTdStyle}></td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              ))}
-
-              <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '20px' }}>
-                <tbody>
-                  <tr style={{ fontWeight: 'bold', background: '#d9d9d9' }}>
-                    <td style={pdfTdStyle} colSpan={2}>
-                      Grand Total :
-                    </td>
-                    <td style={{ ...pdfTdStyle, textAlign: 'right' }}>{group.grandLitre.toFixed(1)}</td>
-                    <td style={pdfTdStyle}></td>
-                    <td style={pdfTdStyle}></td>
-                    <td style={{ ...pdfTdStyle, textAlign: 'right' }}>{group.grandAmount.toFixed(2)}</td>
-                    <td style={pdfTdStyle}></td>
-                  </tr>
-                </tbody>
-              </table>
-
-              <div style={{ fontSize: '0.8rem', lineHeight: 1.5 }}>
-                <div>
-                  1.Certified that total Quantity received  mentioned above for the period
-                  <br />
-                  {`from ${formatPdfHeaderDate(selectedFromDate) || '-'}  to  ${formatPdfHeaderDate(selectedToDate) || '-'} is verified and correct.`}
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', margin: '20px 40px 6px 20px', fontWeight: 'bold' }}>
-                  <span>AGM (Dairy)</span>
-                  <span>DGM (Production)</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', margin: '0 40px 16px 20px' }}>
-                  <span style={{ borderTop: '1px solid #000', width: '220px' }}>&nbsp;</span>
-                  <span style={{ borderTop: '1px solid #000', width: '220px' }}>&nbsp;</span>
-                </div>
-                <div>
-                  2.Certified that  Fat%,SNF% and MBRT of milk received for the period
-                  <br />
-                  {`from ${formatPdfHeaderDate(selectedFromDate) || '-'}  to  ${formatPdfHeaderDate(selectedToDate) || '-'} is verified and correct.`}
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', margin: '20px 40px 6px 20px', fontWeight: 'bold' }}>
-                  <span>MANAGER (QC)</span>
-                  <span>AGM (QC)</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', margin: '0 40px 16px 20px' }}>
-                  <span style={{ borderTop: '1px solid #000', width: '220px' }}>&nbsp;</span>
-                  <span style={{ borderTop: '1px solid #000', width: '220px' }}>&nbsp;</span>
-                </div>
-
-                <div>
-                  3.Certified that necessary entries were made in the BMC Honorarium Register
-                  <br />
-                  at Page No.__________ maintained at P&amp;I section.
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', margin: '20px 40px 6px 20px', fontWeight: 'bold' }}>
-                  <span>AGM (P&amp;I)</span>
-                  <span>DGM (P&amp;I)</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', margin: '0 40px 16px 20px' }}>
-                  <span style={{ borderTop: '1px solid #000', width: '220px' }}>&nbsp;</span>
-                  <span style={{ borderTop: '1px solid #000', width: '220px' }}>&nbsp;</span>
-                </div>
-
-                <div>
-                  {`4.Certified that Honorarium Rs.${group.grandAmount.toFixed(0)} settled as  per commissioner order`}
-                  <br />
-                  {`Ref: R.C.No.6641/V2/2018 Dt.14.03.2024 for the period  from ${formatPdfHeaderDate(selectedFromDate) || '-'}  to  ${formatPdfHeaderDate(selectedToDate) || '-'}.`}
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', margin: '20px 40px 6px 20px', fontWeight: 'bold' }}>
-                  <span>MANAGER (ACCTS)</span>
-                  <span>DGM (FINANCE)</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', margin: '0 40px 0 20px' }}>
-                  <span style={{ borderTop: '1px solid #000', width: '220px' }}>&nbsp;</span>
-                  <span style={{ borderTop: '1px solid #000', width: '220px' }}>&nbsp;</span>
-                </div>
-              </div>
-            </div>
-          ))
-        )}
-      </PDFExport>
-        </div>
-      )}
     </div>
   )
 }

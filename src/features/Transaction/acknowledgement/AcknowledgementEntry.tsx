@@ -103,26 +103,7 @@ function KgField() {
       setFieldValue('ackLitre', Math.round(kg / gravity))
     }
   }
-  return (
-    <div className={entryStyles.field}>
-      <label htmlFor="kg">KG</label>
-      <input
-        id="kg"
-        name="kg"
-        type="number"
-        autoComplete="off"
-        value={values.kg ?? ''}
-        onChange={(e) => setFieldValue('kg', e.target.value === '' ? null : Number(e.target.value))}
-        onBlur={recalcLitre}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault()
-            recalcLitre()
-          }
-        }}
-      />
-    </div>
-  )
+  return <InputField label="KG" name="kg" type="number" asNumber decimals={2} onCommit={recalcLitre} />
 }
 
 function GravityField() {
@@ -462,10 +443,10 @@ const AcknowledgementEntry: React.FC<AcknowledgementEditProps> = ({ ...props }) 
                                <GravityField />
                              </div>
                              <div className="col-md-2">
-                               <InputField label="Litre" name="ackLitre" type="number" disabled />
+                               <InputField label="Litre" name="ackLitre" type="number" disabled decimals={2} />
                              </div>
                              <div className="col-md-2">
-                               <InputField label="Temp" name="temp" type="number" asNumber />
+                               <InputField label="Temp" name="temp" type="number" asNumber decimals={2} />
                              </div>
                            </div>
                  
@@ -478,7 +459,7 @@ const AcknowledgementEntry: React.FC<AcknowledgementEditProps> = ({ ...props }) 
                                <InputField label="Front Snf" name="afSnf" type="number" asNumber />
                              </div>
                               <div className="col-md-2">
-                               <InputField label="FMBRT" name="fMbrt" type="number" asNumber />
+                               <InputField label="FMBRT" name="fMbrt" type="number" asNumber decimals={2} />
                              </div>
                              <div className="col-md-2">
                                <InputField label="Middle Fat" name="amFat" type="number" asNumber />
@@ -491,7 +472,7 @@ const AcknowledgementEntry: React.FC<AcknowledgementEditProps> = ({ ...props }) 
                  
                            <div className="row g-5">
                               <div className="col-md-2">
-                               <InputField label="MMBRT" name="mMbrt" type="number" asNumber />
+                               <InputField label="MMBRT" name="mMbrt" type="number" asNumber decimals={2} />
                              </div>
                              <div className="col-md-2">
                                <InputField label="Rear Fat" name="arFat" type="number" asNumber />
@@ -500,7 +481,7 @@ const AcknowledgementEntry: React.FC<AcknowledgementEditProps> = ({ ...props }) 
                                <InputField label="Rear Snf" name="arSnf" type="number" asNumber />
                              </div>
                              <div className="col-md-2">
-                               <InputField label="RMBRT" name="rMbrt" type="number" asNumber />
+                               <InputField label="RMBRT" name="rMbrt" type="number" asNumber decimals={2} />
                              </div>
                            </div>
        

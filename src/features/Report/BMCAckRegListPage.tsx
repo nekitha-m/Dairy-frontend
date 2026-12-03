@@ -58,12 +58,12 @@ interface BMCAckRegListExportRow {
 
 const PDF_LEAD_COLS = [108, 185, 90]
 const PDF_METRIC_COLS = [
-  { key: 'Litre', title: 'Litre', width: 80, decimals: 1 },
+  { key: 'Litre', title: 'Litre', width: 100, decimals: 1 },
   { key: 'Fat', title: 'Fat', width: 60, decimals: 1 },
   { key: 'Snf', title: 'Snf', width: 60, decimals: 1 },
-  { key: 'LitFat', title: 'LitFat', width: 84, decimals: 1 },
-  { key: 'LitSnf', title: 'LitSnf', width: 84, decimals: 1 },
-  { key: 'Mbrt', title: 'MBRT', width: 80, decimals: 2 },
+  { key: 'LitFat', title: 'LitFat', width: 70, decimals: 1 },
+  { key: 'LitSnf', title: 'LitSnf', width: 70, decimals: 1 },
+  { key: 'Mbrt', title: 'MBRT', width: 75, decimals: 2 },
 ]
 const PDF_LEAD_WIDTH = PDF_LEAD_COLS.reduce((a, b) => a + b, 0)
 const PDF_GROUP_WIDTH = PDF_METRIC_COLS.reduce((a, c) => a + c.width, 0)
@@ -801,7 +801,7 @@ export function BMCAckRegListPage() {
             ref={pdfExportRef}
             paperSize="A3"
             margin={{ ...PDF_HEADER_MARGIN, top: '2.8cm' }}
-            scale={0.47}
+            scale={0.48}
             keepTogether="tr"
             pageTemplate={PageTemplate}
             fileName={`AckRegister1Dairy_${committedFilters?.fromDate ?? ''}_${committedFilters?.toDate ?? ''}.pdf`}

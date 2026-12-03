@@ -197,6 +197,8 @@ const editLine = (index: number) => {
     (Number(line.fLitre) || 0) + (Number(line.mLitre) || 0) + (Number(line.rLitre) || 0)
   const columnTotal = (key: keyof DespatchLine) => lines.reduce((sum, line) => sum + (Number(line[key]) || 0), 0)
   const grandTotal = lines.reduce((sum, line) => sum + totalLitre(line), 0)
+  // Show litre / fat / snf values with 2 decimals; blank stays blank.
+  const fmt2 = (value?: number | string) => (value === undefined || value === '' ? '' : Number(value).toFixed(2))
 
   return (
     <div className={styles.wrap}>
@@ -447,18 +449,18 @@ inputs[0].focus()
     <div className={styles.cell}>{line.bmcName}</div>
 
     <div className={styles.cell}>{line.advNo}</div>
-    <div className={styles.cell}>{line.fLitre}</div>
-    <div className={styles.cell}>{line.fFat}</div>
-    <div className={styles.cell}>{line.fSnf}</div>
-    <div className={styles.cell}>{line.mLitre}</div>
-    <div className={styles.cell}>{line.mFat}</div>
-    <div className={styles.cell}>{line.mSnf}</div>
-    <div className={styles.cell}>{line.rLitre}</div>
-    <div className={styles.cell}>{line.rFat}</div>
-    <div className={styles.cell}>{line.rSnf}</div>
+    <div className={styles.cell}>{fmt2(line.fLitre)}</div>
+    <div className={styles.cell}>{fmt2(line.fFat)}</div>
+    <div className={styles.cell}>{fmt2(line.fSnf)}</div>
+    <div className={styles.cell}>{fmt2(line.mLitre)}</div>
+    <div className={styles.cell}>{fmt2(line.mFat)}</div>
+    <div className={styles.cell}>{fmt2(line.mSnf)}</div>
+    <div className={styles.cell}>{fmt2(line.rLitre)}</div>
+    <div className={styles.cell}>{fmt2(line.rFat)}</div>
+    <div className={styles.cell}>{fmt2(line.rSnf)}</div>
 
     <div className={styles.cell}>
-      {totalLitre(line).toFixed(2)}
+      {totalLitre(line).toFixed(1)}
     </div>
 
     <div className={styles.cell}>
@@ -483,15 +485,15 @@ inputs[0].focus()
             <div className={styles.footerCell} />
             <div className={styles.footerCell} />
             <div className={styles.footerCell}>{columnTotal('fLitre').toFixed(2)}</div>
-            <div className={styles.footerCell} />
-            <div className={styles.footerCell} />
+            <div className={styles.footerCell}>{columnTotal('fFat').toFixed(2)}</div>
+            <div className={styles.footerCell}>{columnTotal('fSnf').toFixed(2)}</div>
             <div className={styles.footerCell}>{columnTotal('mLitre').toFixed(2)}</div>
-            <div className={styles.footerCell} />
-            <div className={styles.footerCell} />
+            <div className={styles.footerCell}>{columnTotal('mFat').toFixed(2)}</div>
+            <div className={styles.footerCell}>{columnTotal('mSnf').toFixed(2)}</div>
             <div className={styles.footerCell}>{columnTotal('rLitre').toFixed(2)}</div>
-            <div className={styles.footerCell} />
-            <div className={styles.footerCell} />
-            <div className={styles.footerCell}>{grandTotal.toFixed(2)}</div>
+            <div className={styles.footerCell}>{columnTotal('rFat').toFixed(2)}</div>
+            <div className={styles.footerCell}>{columnTotal('rSnf').toFixed(2)}</div>
+            <div className={styles.footerCell}>{grandTotal.toFixed(1)}</div>
             <div className={styles.footerCell} />
           </>
         )}

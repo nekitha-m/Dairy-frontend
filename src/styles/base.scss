@@ -648,3 +648,21 @@ label {
 .bmcAckRegPdfGrid td:nth-child(2) {
   white-space: normal;
 }
+
+// Larger font for the totals row of the Ack.Register1(Dairy) PDF; cell sizes are unchanged.
+.bmcAckRegPdfGrid tfoot td,
+.bmcAckRegPdfGrid tfoot th {
+  font-size: 18px;
+}
+
+// Keep the table at the widths set on its columns. Without a fixed layout the
+// nowrap cells widen the table, pushing the Rear group off the right edge of the PDF.
+.bmcAckRegPdfGrid table {
+  table-layout: fixed;
+  width: 100%;
+}
+.bmcAckRegPdfGrid .k-table-td,
+.bmcAckRegPdfGrid .k-table-th {
+  overflow: hidden;
+  text-overflow: clip;
+}
